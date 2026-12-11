@@ -1,8 +1,18 @@
 import express from "express";
 import { authenticate } from "../middleware/authenticate.js";
+import { requireAdmin } from "../middleware/requireAdmin.js";
 
 function createEventRouter(eventService, tokenService) {
   const router = express.Router();
+
+  router.post("/", authenticate(tokenService), requireAdmin(), async (req, res, next) => {
+    try {
+      const event = await eventService.create(req.body || {});
+      return res.status(201).json({ event });
+    } catch (error) {
+      return next(error);
+    }
+  });
 
   router.get("/", authenticate(tokenService), async (req, res, next) => {
     try {

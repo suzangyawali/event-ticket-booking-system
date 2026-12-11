@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { BcryptHasher } from "./adapters/BcryptHasher.js";
 import { JwtTokenService } from "./adapters/JwtTokenService.js";
 import { createApp } from "./app.js";
+import { MongoEventRepository } from "./repositories/MongoEventRepository.js";
 import { MongoUserRepository } from "./repositories/MongoUserRepository.js";
 import { AuthService } from "./services/AuthService.js";
 import { EventService } from "./services/EventService.js";
@@ -23,7 +24,7 @@ async function startServer() {
     new BcryptHasher(),
     tokenService,
   );
-  const eventService = new EventService();
+  const eventService = new EventService({ repository: new MongoEventRepository() });
   const app = createApp({ authService, tokenService, eventService });
   const port = Number(process.env.PORT) || 5000;
 

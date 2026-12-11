@@ -1,3 +1,5 @@
+import { ValidationError } from "../errors/AppError.js";
+
 class EventService {
   constructor(options = {}) {
     if (typeof options === "function") {
@@ -10,6 +12,22 @@ class EventService {
     this.clock = options.clock || options.now || (() => new Date());
     this.events = options.events || [];
     this.repository = options.repository || options.eventRepository || null;
+  }
+
+  async create(eventData) {
+    if (!this.repository || typeof this.repository.create !== "function") {
+      throw new Error("An event repository with a create method is required");
+    }
+
+    try {
+      return await this.repository.create(eventData);
+    } catch (error) {
+      if (error?.name === "ValidationError") {
+        const messages = Object.values(error.errors || {}).map(({ message }) => message);
+        throw new ValidationError(messages.join(", ") || "Event data is invalid");
+      }
+      throw error;
+    }
   }
 
   async listUpcoming(events) {
