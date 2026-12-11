@@ -1,6 +1,7 @@
-const request = require("supertest");
-const jwt = require("jsonwebtoken");
-const { createApp } = require("../../src/app");
+import { describe, expect, it } from "@jest/globals";
+import jwt from "jsonwebtoken";
+import request from "supertest";
+import { createApp } from "../../src/app.js";
 
 const upcomingEvents = [
   {

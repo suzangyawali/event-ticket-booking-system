@@ -1,9 +1,10 @@
-const { AuthService } = require("../../src/services/AuthService");
-const {
-  ConflictError,
-  UnauthorizedError,
-  ValidationError,
-} = require("../../src/errors/AppError");
+import { beforeEach, describe, expect, it } from "@jest/globals";
+import {
+    ConflictError,
+    UnauthorizedError,
+    ValidationError,
+} from "../../src/errors/AppError.js";
+import { AuthService } from "../../src/services/AuthService.js";
 
 class FakeUserRepository {
   constructor() {

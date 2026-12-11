@@ -1,4 +1,4 @@
-const bcrypt = require("bcryptjs");
+import bcrypt from "bcryptjs";
 
 class BcryptHasher {
   constructor(rounds = 10) {
@@ -14,4 +14,4 @@ class BcryptHasher {
   }
 }
 
-module.exports = { BcryptHasher };
+export { BcryptHasher };

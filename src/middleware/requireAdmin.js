@@ -1,7 +1,7 @@
-const {
-  UnauthorizedError,
-  ForbiddenError,
-} = require("../errors/AppError");
+import {
+    ForbiddenError,
+    UnauthorizedError,
+} from "../errors/AppError.js";
 
 function requireAdmin() {
   return (req, res, next) => {
@@ -21,4 +21,4 @@ function requireAdmin() {
   };
 }
 
-module.exports = { requireAdmin };
+export { requireAdmin };

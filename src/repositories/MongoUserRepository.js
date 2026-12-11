@@ -1,5 +1,5 @@
-const { ConflictError } = require("../errors/AppError");
-const { UserModel } = require("../models/UserModel");
+import { ConflictError } from "../errors/AppError.js";
+import { UserModel } from "../models/UserModel.js";
 
 function toUser(document) {
   if (!document) {
@@ -33,4 +33,4 @@ class MongoUserRepository {
   }
 }
 
-module.exports = { MongoUserRepository };
+export { MongoUserRepository };

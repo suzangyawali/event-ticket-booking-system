@@ -1,8 +1,8 @@
-const cors = require("cors");
-const express = require("express");
-const { AppError } = require("./errors/AppError");
-const { createAuthRouter } = require("./routes/authRoutes");
-const { createEventRouter } = require("./routes/eventRoutes");
+import cors from "cors";
+import express from "express";
+import { AppError } from "./errors/AppError.js";
+import { createAuthRouter } from "./routes/authRoutes.js";
+import { createEventRouter } from "./routes/eventRoutes.js";
 
 function createApp({ authService, tokenService, eventService }) {
   if (!authService || !tokenService) {
@@ -41,4 +41,4 @@ function createApp({ authService, tokenService, eventService }) {
   return app;
 }
 
-module.exports = { createApp };
+export { createApp };

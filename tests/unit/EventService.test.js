@@ -1,4 +1,5 @@
-const { EventService } = require("../../src/services/EventService");
+import { describe, expect, it } from "@jest/globals";
+import { EventService } from "../../src/services/EventService.js";
 
 describe("EventService", () => {
   it("filters past events using an injected clock", async () => {
