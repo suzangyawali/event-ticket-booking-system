@@ -6,6 +6,7 @@ const { BcryptHasher } = require("./adapters/BcryptHasher");
 const { JwtTokenService } = require("./adapters/JwtTokenService");
 const { MongoUserRepository } = require("./repositories/MongoUserRepository");
 const { AuthService } = require("./services/AuthService");
+const { EventService } = require("./services/EventService");
 
 async function startServer() {
   const mongoUri = process.env.MONGODB_URI;
@@ -21,7 +22,8 @@ async function startServer() {
     new BcryptHasher(),
     tokenService,
   );
-  const app = createApp({ authService, tokenService });
+  const eventService = new EventService();
+  const app = createApp({ authService, tokenService, eventService });
   const port = Number(process.env.PORT) || 5000;
 
   return app.listen(port, () => {
