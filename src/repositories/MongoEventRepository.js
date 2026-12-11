@@ -1,4 +1,5 @@
 import { ConflictError } from "../errors/AppError.js";
+import { BookingModel } from "../models/BookingModel.js";
 import { EventModel } from "../models/EventModel.js";
 
 function escapeRegex(value) {
@@ -16,6 +17,27 @@ class MongoEventRepository {
       }
       throw error;
     }
+  }
+
+  async reserveSeats(eventId, tickets, now = new Date()) {
+    return EventModel.findOneAndUpdate(
+      {
+        _id: eventId,
+        date: { $gt: now },
+        seatsAvailable: { $gte: tickets },
+      },
+      { $inc: { seatsAvailable: -tickets } },
+      { returnDocument: "after" },
+    ).lean();
+  }
+
+  async findById(id) {
+    return EventModel.findById(id).lean();
+  }
+
+  async createBooking(data) {
+    const booking = await BookingModel.create(data);
+    return booking.toObject();
   }
 
   async updateById(id, data) {

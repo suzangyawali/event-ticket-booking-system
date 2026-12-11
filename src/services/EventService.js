@@ -107,6 +107,41 @@ class EventService {
 
     return this.repository.search(filters);
   }
+
+  async book(eventId, userId, tickets) {
+    if (!Number.isInteger(tickets) || tickets < 1) {
+      throw new ValidationError("Tickets must be a positive whole number");
+    }
+    if (
+      !this.repository ||
+      typeof this.repository.reserveSeats !== "function" ||
+      typeof this.repository.findById !== "function" ||
+      typeof this.repository.createBooking !== "function"
+    ) {
+      throw new Error("Event repository booking methods are required");
+    }
+
+    const clockValue = typeof this.clock === "function" ? this.clock() : this.clock;
+    const now = new Date(clockValue);
+    const event = await this.repository.reserveSeats(eventId, tickets, now);
+    if (!event) {
+      const existingEvent = await this.repository.findById(eventId);
+      if (!existingEvent) {
+        throw new NotFoundError("Event not found");
+      }
+      if (new Date(existingEvent.date) <= now) {
+        throw new ValidationError("This event has already started");
+      }
+      throw new ValidationError("Not enough seats available");
+    }
+
+    return this.repository.createBooking({
+      user: userId,
+      event: event._id,
+      tickets,
+      totalPrice: event.ticketPrice * tickets,
+    });
+  }
 }
 
 export { EventService };

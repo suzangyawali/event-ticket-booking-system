@@ -32,6 +32,19 @@ function createEventRouter(eventService, tokenService) {
     }
   });
 
+  router.post("/:id/book", authenticate(tokenService), async (req, res, next) => {
+    try {
+      const booking = await eventService.book(
+        req.params.id,
+        req.auth.sub,
+        req.body?.tickets,
+      );
+      return res.status(201).json({ booking });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   router.get("/search", authenticate(tokenService), async (req, res, next) => {
     try {
       const events = await eventService.search(req.query);
