@@ -1,28 +1,20 @@
 import mongoose from "mongoose";
 
+function requiredTrimmedString(options = {}) {
+  return {
+    type: String,
+    required: true,
+    trim: true,
+    ...options,
+  };
+}
+
 const eventSchema = new mongoose.Schema(
   {
-    eventCode: {
-      type: String,
-      required: true,
-      trim: true,
-      unique: true,
-    },
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    venue: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    category: {
-      type: String,
-      required: true,
-      trim: true,
-    },
+    eventCode: requiredTrimmedString({ unique: true }),
+    name: requiredTrimmedString(),
+    venue: requiredTrimmedString(),
+    category: requiredTrimmedString(),
     date: {
       type: Date,
       required: true,
