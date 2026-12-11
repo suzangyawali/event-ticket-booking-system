@@ -13,6 +13,14 @@ class MongoEventRepository {
       throw error;
     }
   }
+
+  async listUpcoming() {
+    return EventModel.find({
+      date: { $gte: new Date() },
+    })
+      .sort({ date: 1 })
+      .lean();
+  }
 }
 
 export { MongoEventRepository };
