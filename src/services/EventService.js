@@ -61,6 +61,21 @@ class EventService {
     }
   }
 
+  async addSeats(id, seats) {
+    if (!Number.isInteger(seats) || seats <= 0) {
+      throw new ValidationError("Seats must be a positive whole number");
+    }
+    if (!this.repository || typeof this.repository.addSeats !== "function") {
+      throw new Error("An event repository with an addSeats method is required");
+    }
+
+    const event = await this.repository.addSeats(id, seats);
+    if (!event) {
+      throw new NotFoundError("Event not found");
+    }
+    return event;
+  }
+
   async listUpcoming(events) {
     let source = events;
 
