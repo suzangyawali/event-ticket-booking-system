@@ -4,11 +4,12 @@ import express from "express";
 import { AppError } from "./errors/AppError.js";
 import { logger } from "./middleware/logger.js";
 import { createAuthRouter } from "./routes/authRoutes.js";
+import { createBookingRouter } from "./routes/bookingRoutes.js";
 import { createEventRouter } from "./routes/eventRoutes.js";
 
 
 
-function createApp({ authService, tokenService, eventService }) {
+function createApp({ authService, tokenService, eventService, bookingService }) {
   if (!authService || !tokenService) {
     throw new Error("AuthService and TokenService are required");
   }
@@ -25,6 +26,9 @@ function createApp({ authService, tokenService, eventService }) {
   app.use("/api/auth", createAuthRouter(authService, tokenService));
   if (eventService) {
     app.use("/api/events", createEventRouter(eventService, tokenService));
+  }
+  if (bookingService) {
+    app.use("/api/bookings", createBookingRouter(bookingService, tokenService));
   }
 
   app.use((error, req, res, next) => {
