@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "@jest/globals";
+import { afterAll, afterEach, beforeAll, describe, expect, it, jest } from "@jest/globals";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
 import request from "supertest";
@@ -25,6 +25,7 @@ let mongoServer;
 let app;
 let user;
 let userCookie;
+let eventRepository;
 
 async function createEvent(overrides = {}) {
   return EventModel.create({ ...validEvent, ...overrides });
@@ -62,7 +63,8 @@ describe("POST /api/events/:id/book", () => {
       sub: user._id.toString(),
       role: user.role,
     })}`;
-    const eventService = new EventService({ repository: new MongoEventRepository() });
+    eventRepository = new MongoEventRepository();
+    const eventService = new EventService({ repository: eventRepository });
     app = createApp({ authService: {}, tokenService, eventService });
   });
 
@@ -111,6 +113,25 @@ describe("POST /api/events/:id/book", () => {
     const updatedEvent = await EventModel.findById(event._id).lean();
     expect(updatedEvent.seatsAvailable).toBe(8);
   });
+
+ it("restores reserved seats when booking persistence fails", async () => {
+  const event = await createEvent();
+
+  const createBooking = jest
+    .spyOn(eventRepository, "createBooking")
+    .mockRejectedValueOnce(new Error("Booking persistence failed"));
+
+  let response;
+
+  try {
+    response = await requestBooking(event._id, 2);
+  } finally {
+    createBooking.mockRestore();
+  }
+
+  expect(response.status).toBe(500);
+  await expectSeatsUnchanged(event, validEvent.seatsAvailable);
+});
 
   it.each([0, -1, 1.5])("rejects invalid ticket count %s without changing seats", async (tickets) => {
     const event = await createEvent();
