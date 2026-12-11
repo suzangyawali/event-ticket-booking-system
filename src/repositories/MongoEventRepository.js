@@ -31,6 +31,14 @@ class MongoEventRepository {
     ).lean();
   }
 
+  async releaseSeats(eventId, tickets) {
+    return EventModel.findByIdAndUpdate(
+      eventId,
+      { $inc: { seatsAvailable: tickets } },
+      { returnDocument: "after" },
+    ).lean();
+  }
+
   async findById(id) {
     return EventModel.findById(id).lean();
   }

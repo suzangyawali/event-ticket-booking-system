@@ -115,6 +115,7 @@ class EventService {
     if (
       !this.repository ||
       typeof this.repository.reserveSeats !== "function" ||
+      typeof this.repository.releaseSeats !== "function" ||
       typeof this.repository.findById !== "function" ||
       typeof this.repository.createBooking !== "function"
     ) {
@@ -135,12 +136,17 @@ class EventService {
       throw new ValidationError("Not enough seats available");
     }
 
-    return this.repository.createBooking({
-      user: userId,
-      event: event._id,
-      tickets,
-      totalPrice: event.ticketPrice * tickets,
-    });
+    try {
+      return await this.repository.createBooking({
+        user: userId,
+        event: event._id,
+        tickets,
+        totalPrice: event.ticketPrice * tickets,
+      });
+    } catch (error) {
+      await this.repository.releaseSeats(event._id, tickets);
+      throw error;
+    }
   }
 }
 
