@@ -1,12 +1,13 @@
-require("dotenv").config();
-
-const mongoose = require("mongoose");
-const { createApp } = require("./app");
-const { BcryptHasher } = require("./adapters/BcryptHasher");
-const { JwtTokenService } = require("./adapters/JwtTokenService");
-const { MongoUserRepository } = require("./repositories/MongoUserRepository");
-const { AuthService } = require("./services/AuthService");
-const { EventService } = require("./services/EventService");
+import "dotenv/config";
+import mongoose from "mongoose";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { BcryptHasher } from "./adapters/BcryptHasher.js";
+import { JwtTokenService } from "./adapters/JwtTokenService.js";
+import { createApp } from "./app.js";
+import { MongoUserRepository } from "./repositories/MongoUserRepository.js";
+import { AuthService } from "./services/AuthService.js";
+import { EventService } from "./services/EventService.js";
 
 async function startServer() {
   const mongoUri = process.env.MONGODB_URI;
@@ -31,11 +32,11 @@ async function startServer() {
   });
 }
 
-if (require.main === module) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   startServer().catch((error) => {
     console.error("Failed to start API:", error);
     process.exitCode = 1;
   });
 }
 
-module.exports = { startServer };
+export { startServer };

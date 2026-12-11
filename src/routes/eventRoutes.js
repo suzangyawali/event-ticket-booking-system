@@ -1,5 +1,5 @@
-const express = require("express");
-const { authenticate } = require("../middleware/authenticate");
+import express from "express";
+import { authenticate } from "../middleware/authenticate.js";
 
 function createEventRouter(eventService, tokenService) {
   const router = express.Router();
@@ -16,4 +16,4 @@ function createEventRouter(eventService, tokenService) {
   return router;
 }
 
-module.exports = { createEventRouter };
+export { createEventRouter };

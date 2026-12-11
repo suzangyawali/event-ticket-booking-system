@@ -1,5 +1,5 @@
-const express = require("express");
-const { authenticate } = require("../middleware/authenticate");
+import express from "express";
+import { authenticate } from "../middleware/authenticate.js";
 
 function createAuthRouter(authService, tokenService) {
   const router = express.Router();
@@ -32,4 +32,4 @@ function createAuthRouter(authService, tokenService) {
   return router;
 }
 
-module.exports = { createAuthRouter };
+export { createAuthRouter };

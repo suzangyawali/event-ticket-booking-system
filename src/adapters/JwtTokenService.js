@@ -1,4 +1,4 @@
-const jwt = require("jsonwebtoken");
+import jwt from "jsonwebtoken";
 
 class JwtTokenService {
   constructor(secret, expiresIn = "1h") {
@@ -26,4 +26,4 @@ class JwtTokenService {
   }
 }
 
-module.exports = { JwtTokenService };
+export { JwtTokenService };

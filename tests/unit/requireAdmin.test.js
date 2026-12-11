@@ -1,4 +1,5 @@
-const { requireAdmin } = require("../../src/middleware/requireAdmin");
+import { describe, expect, it, jest } from "@jest/globals";
+import { requireAdmin } from "../../src/middleware/requireAdmin.js";
 
 // Runs the middleware and returns whatever it passed to next().
 function run(auth) {

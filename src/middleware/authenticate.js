@@ -1,5 +1,5 @@
-const jwt = require("jsonwebtoken");
-const { UnauthorizedError } = require("../errors/AppError");
+import jwt from "jsonwebtoken";
+import { UnauthorizedError } from "../errors/AppError.js";
 
 function authenticate(tokenService) {
   return (req, res, next) => {
@@ -22,4 +22,4 @@ function authenticate(tokenService) {
   };
 }
 
-module.exports = { authenticate };
+export { authenticate };

@@ -31,10 +31,10 @@ class ConflictError extends AppError {
   }
 }
 
-module.exports = {
+export {
   AppError,
   ConflictError,
   ForbiddenError,
   UnauthorizedError,
-  ValidationError,
+  ValidationError
 };

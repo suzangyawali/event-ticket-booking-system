@@ -1,7 +1,8 @@
-const request = require("supertest");
-const jwt = require("jsonwebtoken");
-const { AuthService } = require("../../src/services/AuthService");
-const { createApp } = require("../../src/app");
+import { describe, expect, it } from "@jest/globals";
+import jwt from "jsonwebtoken";
+import request from "supertest";
+import { createApp } from "../../src/app.js";
+import { AuthService } from "../../src/services/AuthService.js";
 
 class FakeUserRepository {
   constructor() {

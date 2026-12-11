@@ -1,8 +1,8 @@
-const {
+import {
   ConflictError,
   UnauthorizedError,
   ValidationError,
-} = require("../errors/AppError");
+} from "../errors/AppError.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
@@ -66,4 +66,4 @@ class AuthService {
   }
 }
 
-module.exports = { AuthService };
+export { AuthService };
