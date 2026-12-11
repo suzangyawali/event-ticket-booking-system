@@ -30,6 +30,9 @@ function createTestApp() {
   const tokens = {
     sign: ({ sub, role }) => `token-for-${sub}-${role}`,
     verify: (token) => {
+      if (token === "expired-token") {
+        throw new jwt.TokenExpiredError("jwt expired", new Date());
+      }
       if (token !== "token-for-1-USER") {
         throw new jwt.JsonWebTokenError("Invalid token");
       }
@@ -65,7 +68,7 @@ describe("Auth HTTP API", () => {
     expect(response.body.error.code).toBe("CONFLICT");
   });
 
-  it("logs in and returns a token", async () => {
+  it("logs in with an HTTP-only cookie and does not expose the token", async () => {
     const app = createTestApp();
     await request(app)
       .post("/api/auth/register")
@@ -76,7 +79,13 @@ describe("Auth HTTP API", () => {
       .send({ email: "asha@example.com", password: "password123" });
 
     expect(response.status).toBe(200);
-    expect(response.body.token).toBe("token-for-1-USER");
+    expect(response.body).not.toHaveProperty("token");
+    expect(response.body.user).toMatchObject({ id: "1", email: "asha@example.com" });
+    expect(response.headers["set-cookie"]).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^token=token-for-1-USER;/)]),
+    );
+    expect(response.headers["set-cookie"][0]).toMatch(/HttpOnly/i);
+    expect(response.headers["set-cookie"][0]).toMatch(/Max-Age=3600/i);
   });
 
   it("rejects access to the current-user endpoint without a valid token", async () => {
@@ -84,19 +93,47 @@ describe("Auth HTTP API", () => {
     expect(response.status).toBe(401);
   });
 
-  it("rejects an invalid bearer token", async () => {
+  it("rejects an invalid cookie token", async () => {
     const response = await request(createTestApp())
       .get("/api/auth/me")
-      .set("Authorization", "Bearer invalid-token");
+      .set("Cookie", "token=invalid-token");
     expect(response.status).toBe(401);
+    expect(response.body.error.message).toBe("Invalid or expired token");
   });
 
-  it("returns the current user identity for a valid token", async () => {
+  it("rejects an expired cookie token", async () => {
+    const response = await request(createTestApp())
+      .get("/api/auth/me")
+      .set("Cookie", "token=expired-token");
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.message).toBe("Invalid or expired token");
+  });
+
+  it("does not accept a bearer token in the Authorization header", async () => {
     const response = await request(createTestApp())
       .get("/api/auth/me")
       .set("Authorization", "Bearer token-for-1-USER");
 
+    expect(response.status).toBe(401);
+  });
+
+  it("returns the current user identity for a valid cookie token", async () => {
+    const response = await request(createTestApp())
+      .get("/api/auth/me")
+      .set("Cookie", "token=token-for-1-USER");
+
     expect(response.status).toBe(200);
     expect(response.body.user).toMatchObject({ id: "1", role: "USER" });
+  });
+
+  it("logs out by clearing the authentication cookie", async () => {
+    const response = await request(createTestApp()).post("/api/auth/logout");
+
+    expect(response.status).toBe(204);
+    expect(response.headers["set-cookie"]).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^token=;/)]),
+    );
+    expect(response.headers["set-cookie"][0]).toMatch(/HttpOnly/i);
   });
 });

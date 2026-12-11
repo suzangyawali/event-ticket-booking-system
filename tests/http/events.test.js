@@ -36,10 +36,10 @@ describe("Events HTTP API", () => {
     expect(response.status).toBe(401);
   });
 
-  it("rejects an invalid bearer token", async () => {
+  it("rejects an invalid cookie token", async () => {
     const response = await request(createTestApp())
       .get("/api/events")
-      .set("Authorization", "Bearer invalid-token");
+      .set("Cookie", "token=invalid-token");
 
     expect(response.status).toBe(401);
   });
@@ -47,7 +47,7 @@ describe("Events HTTP API", () => {
   it("lists upcoming events for an authenticated user", async () => {
     const response = await request(createTestApp())
       .get("/api/events")
-      .set("Authorization", "Bearer valid-event-token");
+      .set("Cookie", "token=valid-event-token");
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ events: upcomingEvents });
