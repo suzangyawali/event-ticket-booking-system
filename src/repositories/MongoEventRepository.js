@@ -6,6 +6,14 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function incrementAvailableSeats(eventId, seats) {
+  return EventModel.findByIdAndUpdate(
+    eventId,
+    { $inc: { seatsAvailable: seats } },
+    { returnDocument: "after" },
+  ).lean();
+}
+
 class MongoEventRepository {
   async create(data) {
     try {
@@ -32,19 +40,11 @@ class MongoEventRepository {
   }
 
   async releaseSeats(eventId, tickets) {
-    return EventModel.findByIdAndUpdate(
-      eventId,
-      { $inc: { seatsAvailable: tickets } },
-      { returnDocument: "after" },
-    ).lean();
+    return incrementAvailableSeats(eventId, tickets);
   }
 
   async addSeats(eventId, seats) {
-    return EventModel.findByIdAndUpdate(
-      eventId,
-      { $inc: { seatsAvailable: seats } },
-      { returnDocument: "after" },
-    ).lean();
+    return incrementAvailableSeats(eventId, seats);
   }
 
   async findById(id) {
