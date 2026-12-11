@@ -23,6 +23,15 @@ function createEventRouter(eventService, tokenService) {
     }
   });
 
+  router.delete("/:id", authenticate(tokenService), requireAdmin(), async (req, res, next) => {
+    try {
+      await eventService.delete(req.params.id);
+      return res.status(204).end();
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   router.get("/search", authenticate(tokenService), async (req, res, next) => {
     try {
       const events = await eventService.search(req.query);

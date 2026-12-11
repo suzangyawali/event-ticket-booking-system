@@ -50,6 +50,17 @@ class EventService {
     }
   }
 
+  async delete(id) {
+    if (!this.repository || typeof this.repository.deleteById !== "function") {
+      throw new Error("An event repository with a deleteById method is required");
+    }
+
+    const event = await this.repository.deleteById(id);
+    if (!event) {
+      throw new NotFoundError("Event not found");
+    }
+  }
+
   async listUpcoming(events) {
     let source = events;
 

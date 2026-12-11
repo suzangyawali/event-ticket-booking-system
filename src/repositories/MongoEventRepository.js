@@ -32,6 +32,10 @@ class MongoEventRepository {
     }
   }
 
+  async deleteById(id) {
+    return EventModel.findByIdAndDelete(id).lean();
+  }
+
   async listUpcoming() {
     return EventModel.find({
       date: { $gte: new Date() },
