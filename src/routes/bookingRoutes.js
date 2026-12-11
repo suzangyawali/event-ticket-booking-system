@@ -13,6 +13,15 @@ function createBookingRouter(bookingService, tokenService) {
     }
   });
 
+  router.post("/:id/cancel", authenticate(tokenService), async (req, res, next) => {
+    try {
+      const booking = await bookingService.cancel(req.params.id, req.auth.sub);
+      return res.status(200).json({ booking });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   return router;
 }
 
