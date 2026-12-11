@@ -1,9 +1,10 @@
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import { AppError } from "./errors/AppError.js";
+import { logger } from "./middleware/logger.js";
 import { createAuthRouter } from "./routes/authRoutes.js";
 import { createEventRouter } from "./routes/eventRoutes.js";
-import { logger } from "./middleware/logger.js";
 
 
 
@@ -13,8 +14,12 @@ function createApp({ authService, tokenService, eventService }) {
   }
 
   const app = express();
-  app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
+  app.use(cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    credentials: true,
+  }));
   app.use(express.json({ limit: "10kb" }));
+  app.use(cookieParser());
   app.use(logger);
   app.get("/health", (req, res) => res.status(200).json({ status: "ok" }));
   app.use("/api/auth", createAuthRouter(authService, tokenService));

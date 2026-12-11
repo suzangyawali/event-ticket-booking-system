@@ -1,5 +1,12 @@
 import express from "express";
-import { authenticate } from "../middleware/authenticate.js";
+import { AUTH_COOKIE_NAME, authenticate } from "../middleware/authenticate.js";
+
+const AUTH_COOKIE_MAX_AGE = 60 * 60 * 1000;
+const AUTH_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+};
 
 function createAuthRouter(authService, tokenService) {
   const router = express.Router();
@@ -17,10 +24,19 @@ function createAuthRouter(authService, tokenService) {
     try {
       const { email, password } = req.body || {};
       const result = await authService.login(email, password);
-      return res.status(200).json(result);
+      res.cookie(AUTH_COOKIE_NAME, result.token, {
+        ...AUTH_COOKIE_OPTIONS,
+        maxAge: AUTH_COOKIE_MAX_AGE,
+      });
+      return res.status(200).json({ user: result.user });
     } catch (error) {
       return next(error);
     }
+  });
+
+  router.post("/logout", (req, res) => {
+    res.clearCookie(AUTH_COOKIE_NAME, AUTH_COOKIE_OPTIONS);
+    return res.status(204).end();
   });
 
   router.get("/me", authenticate(tokenService), (req, res) => {

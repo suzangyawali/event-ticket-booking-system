@@ -1,12 +1,13 @@
 import jwt from "jsonwebtoken";
 import { UnauthorizedError } from "../errors/AppError.js";
 
+const AUTH_COOKIE_NAME = "token";
+
 function authenticate(tokenService) {
   return (req, res, next) => {
-    const authorization = req.get("authorization") || "";
-    const [scheme, token] = authorization.split(" ");
+    const token = req.cookies?.[AUTH_COOKIE_NAME];
 
-    if (scheme !== "Bearer" || !token) {
+    if (!token) {
       return next(new UnauthorizedError("Authentication required"));
     }
 
@@ -22,4 +23,4 @@ function authenticate(tokenService) {
   };
 }
 
-export { authenticate };
+export { AUTH_COOKIE_NAME, authenticate };
