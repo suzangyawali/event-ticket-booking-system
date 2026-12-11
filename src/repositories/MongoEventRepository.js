@@ -1,6 +1,10 @@
 import { ConflictError } from "../errors/AppError.js";
 import { EventModel } from "../models/EventModel.js";
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 class MongoEventRepository {
   async create(data) {
     try {
@@ -20,6 +24,49 @@ class MongoEventRepository {
     })
       .sort({ date: 1 })
       .lean();
+  }
+
+  async search(filters = {}) {
+    const query = {};
+
+    for (const field of ["name", "venue"]) {
+      const value = filters[field]?.trim();
+      if (value) {
+        query[field] = { $regex: escapeRegex(value), $options: "i" };
+      }
+    }
+
+    const category = filters.category?.trim();
+    if (category) {
+      query.category = {
+        $regex: `^${escapeRegex(category)}$`,
+        $options: "i",
+      };
+    }
+
+    const date = {};
+    if (filters.startDate) {
+      date.$gte = new Date(filters.startDate);
+    }
+    if (filters.endDate) {
+      date.$lte = new Date(filters.endDate);
+    }
+    if (Object.keys(date).length > 0) {
+      query.date = date;
+    }
+
+    const ticketPrice = {};
+    if (filters.minPrice !== undefined && filters.minPrice !== "") {
+      ticketPrice.$gte = Number(filters.minPrice);
+    }
+    if (filters.maxPrice !== undefined && filters.maxPrice !== "") {
+      ticketPrice.$lte = Number(filters.maxPrice);
+    }
+    if (Object.keys(ticketPrice).length > 0) {
+      query.ticketPrice = ticketPrice;
+    }
+
+    return EventModel.find(query).sort({ date: 1 }).lean();
   }
 }
 

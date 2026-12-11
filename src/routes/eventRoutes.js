@@ -14,6 +14,15 @@ function createEventRouter(eventService, tokenService) {
     }
   });
 
+  router.get("/search", authenticate(tokenService), async (req, res, next) => {
+    try {
+      const events = await eventService.search(req.query);
+      return res.json({ events });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   router.get("/", authenticate(tokenService), async (req, res, next) => {
     try {
       const events = await eventService.listUpcoming();

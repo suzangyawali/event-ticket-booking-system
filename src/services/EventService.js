@@ -68,6 +68,14 @@ class EventService {
         return aValue - bValue;
       });
   }
+
+  async search(filters = {}) {
+    if (!this.repository || typeof this.repository.search !== "function") {
+      throw new Error("An event repository with a search method is required");
+    }
+
+    return this.repository.search(filters);
+  }
 }
 
 export { EventService };
