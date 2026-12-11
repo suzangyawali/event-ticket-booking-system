@@ -14,6 +14,15 @@ function createEventRouter(eventService, tokenService) {
     }
   });
 
+  router.put("/:id", authenticate(tokenService), requireAdmin(), async (req, res, next) => {
+    try {
+      const event = await eventService.update(req.params.id, req.body || {});
+      return res.status(200).json({ event });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   router.get("/search", authenticate(tokenService), async (req, res, next) => {
     try {
       const events = await eventService.search(req.query);

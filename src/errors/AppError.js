@@ -31,10 +31,17 @@ class ConflictError extends AppError {
   }
 }
 
+class NotFoundError extends AppError {
+  constructor(message) {
+    super("NOT_FOUND", message, 404);
+  }
+}
+
 export {
   AppError,
   ConflictError,
   ForbiddenError,
+  NotFoundError,
   UnauthorizedError,
   ValidationError
 };

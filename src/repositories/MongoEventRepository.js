@@ -18,6 +18,20 @@ class MongoEventRepository {
     }
   }
 
+  async updateById(id, data) {
+    try {
+      return await EventModel.findByIdAndUpdate(id, data, {
+        returnDocument: "after",
+        runValidators: true,
+      }).lean();
+    } catch (error) {
+      if (error?.code === 11000) {
+        throw new ConflictError("An event with this event code already exists");
+      }
+      throw error;
+    }
+  }
+
   async listUpcoming() {
     return EventModel.find({
       date: { $gte: new Date() },

@@ -1,4 +1,4 @@
-import { ValidationError } from "../errors/AppError.js";
+import { NotFoundError, ValidationError } from "../errors/AppError.js";
 
 class EventService {
   constructor(options = {}) {
@@ -21,6 +21,26 @@ class EventService {
 
     try {
       return await this.repository.create(eventData);
+    } catch (error) {
+      if (error?.name === "ValidationError") {
+        const messages = Object.values(error.errors || {}).map(({ message }) => message);
+        throw new ValidationError(messages.join(", ") || "Event data is invalid");
+      }
+      throw error;
+    }
+  }
+
+  async update(id, eventData) {
+    if (!this.repository || typeof this.repository.updateById !== "function") {
+      throw new Error("An event repository with an updateById method is required");
+    }
+
+    try {
+      const event = await this.repository.updateById(id, eventData);
+      if (!event) {
+        throw new NotFoundError("Event not found");
+      }
+      return event;
     } catch (error) {
       if (error?.name === "ValidationError") {
         const messages = Object.values(error.errors || {}).map(({ message }) => message);
