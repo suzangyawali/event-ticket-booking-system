@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #202537;
+  background: #f6f7fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 10% 12%, rgb(226 231 255 / 75%), transparent 34rem),
+    radial-gradient(ellipse at 90% 84%, rgb(255 230 220 / 65%), transparent 31rem),
+    #f6f7fb;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.page-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 2rem 1rem;
+}
+
+.auth-card,
+.welcome-card {
+  width: min(100%, 28rem);
+  padding: clamp(1.75rem, 7vw, 3rem);
+  border: 1px solid rgb(255 255 255 / 80%);
+  border-radius: 1.5rem;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: 0 24px 80px rgb(34 42 79 / 10%);
+  backdrop-filter: blur(14px);
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1.75rem;
+  place-items: center;
+  border-radius: 0.9rem;
+  background: #5146e5;
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.eyebrow {
+  margin: 0 0 0.65rem;
+  color: #6259d8;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+h1 {
+  margin: 0;
+  color: #202537;
+  font-size: clamp(1.8rem, 7vw, 2.35rem);
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+}
+
+.muted {
+  margin: 0.8rem 0 1.75rem;
+  color: #747b8e;
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin-bottom: 1.4rem;
+  padding: 0.25rem;
+  border-radius: 0.8rem;
+  background: #f1f2f8;
+}
+
+.mode-switch button {
+  min-height: 2.5rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: #7a8091;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.mode-switch .mode-active {
+  background: #fff;
+  color: #282d40;
+  box-shadow: 0 2px 8px rgb(36 41 73 / 9%);
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 0.45rem;
+  color: #34394a;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.auth-form input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 0.9rem;
+  border: 1px solid #e1e4ed;
+  border-radius: 0.7rem;
+  outline: none;
+  background: #fff;
+  color: #202537;
+  font-size: 0.9rem;
+}
+
+.auth-form input:focus {
+  border-color: #786ff0;
+  box-shadow: 0 0 0 3px rgb(81 70 229 / 12%);
+}
+
+.auth-form input::placeholder {
+  color: #a4a8b5;
+}
+
+.button {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #5146e5;
+  color: white;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 750;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #4136cd;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.button-secondary {
+  width: 100%;
+  margin-top: 1.5rem;
+  background: #f1f2f8;
+  color: #34394a;
+}
+
+.button-secondary:hover:not(:disabled) {
+  background: #e8e9f2;
+}
+
+.notice,
+.error {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.notice {
+  color: #23734c;
+}
+
+.error {
+  color: #b4233b;
+}
+
+.fine-print {
+  margin: 1.35rem 0 0;
+  color: #999eac;
+  font-size: 0.74rem;
+  text-align: center;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #eceef5;
+  border-radius: 0.9rem;
+}
+
+.avatar {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #ecebff;
+  color: #5146e5;
+  font-weight: 800;
+}
+
+.account-row strong,
+.account-detail {
+  display: block;
+}
+
+.account-detail {
+  margin-top: 0.25rem;
+  color: #858b9b;
+  font-size: 0.77rem;
+}
