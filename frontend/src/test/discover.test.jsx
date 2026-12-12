@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "../api/axios.js";
@@ -31,13 +31,46 @@ const searchableEvents = [
   },
 ];
 
+const dateRangeEvents = [
+  {
+    ...searchableEvents[0],
+    _id: "event-before-range",
+    name: "Before the Range",
+    date: "2027-05-13T23:59:59.999Z",
+  },
+  {
+    ...searchableEvents[0],
+    _id: "event-start-boundary",
+    name: "Start Boundary Gathering",
+    date: "2027-05-14T00:00:00.000Z",
+  },
+  {
+    ...searchableEvents[1],
+    _id: "event-inside-range",
+    name: "Inside the Range",
+    date: "2027-05-17T12:00:00.000Z",
+  },
+  {
+    ...searchableEvents[1],
+    _id: "event-end-boundary",
+    name: "End Boundary Workshop",
+    date: "2027-05-20T23:59:59.999Z",
+  },
+  {
+    ...searchableEvents[1],
+    _id: "event-after-range",
+    name: "After the Range",
+    date: "2027-05-21T00:00:00.000Z",
+  },
+];
+
 async function renderDiscoverWithEvents(responseEvents = searchableEvents) {
   const get = vi.spyOn(apiClient, "get").mockResolvedValue({
     data: { events: responseEvents },
   });
 
   render(<Discover />);
-  await screen.findByText("Night Garden Sounds");
+  await screen.findByText(responseEvents[0].name);
 
   return get;
 }
@@ -367,6 +400,102 @@ describe("Discover page", () => {
 
     expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
     expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows accessible start and end date controls and filters inclusively within the range", async () => {
+    await renderDiscoverWithEvents(dateRangeEvents);
+    const startDate = screen.getByLabelText("Start date");
+    const endDate = screen.getByLabelText("End date");
+
+    fireEvent.change(startDate, { target: { value: "2027-05-14" } });
+    fireEvent.change(endDate, { target: { value: "2027-05-20" } });
+
+    expect(screen.getByText("Start Boundary Gathering")).toBeInTheDocument();
+    expect(screen.getByText("Inside the Range")).toBeInTheDocument();
+    expect(screen.getByText("End Boundary Workshop")).toBeInTheDocument();
+    expect(screen.queryByText("Before the Range")).not.toBeInTheDocument();
+    expect(screen.queryByText("After the Range")).not.toBeInTheDocument();
+  });
+
+  it("filters using only a start date or only an end date", async () => {
+    await renderDiscoverWithEvents(dateRangeEvents);
+    const startDate = screen.getByLabelText("Start date");
+    const endDate = screen.getByLabelText("End date");
+
+    fireEvent.change(startDate, { target: { value: "2027-05-17" } });
+
+    expect(screen.queryByText("Before the Range")).not.toBeInTheDocument();
+    expect(screen.queryByText("Start Boundary Gathering")).not.toBeInTheDocument();
+    expect(screen.getByText("Inside the Range")).toBeInTheDocument();
+    expect(screen.getByText("End Boundary Workshop")).toBeInTheDocument();
+
+    fireEvent.change(startDate, { target: { value: "" } });
+    fireEvent.change(endDate, { target: { value: "2027-05-17" } });
+
+    expect(screen.getByText("Before the Range")).toBeInTheDocument();
+    expect(screen.getByText("Start Boundary Gathering")).toBeInTheDocument();
+    expect(screen.getByText("Inside the Range")).toBeInTheDocument();
+    expect(screen.queryByText("End Boundary Workshop")).not.toBeInTheDocument();
+    expect(screen.queryByText("After the Range")).not.toBeInTheDocument();
+  });
+
+  it("combines date, name, category, and venue filters using AND logic", async () => {
+    const get = await renderDiscoverWithEvents(searchableEvents);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByRole("searchbox", { name: /search events by name/i }), "Print");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: /filter events by category/i }),
+      "Arts",
+    );
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: /filter events by venue/i }),
+      "Workshop Hall",
+    );
+    fireEvent.change(screen.getByLabelText("Start date"), {
+      target: { value: "2027-05-20" },
+    });
+    fireEvent.change(screen.getByLabelText("End date"), {
+      target: { value: "2027-05-20" },
+    });
+
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+    expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no results for unmatched dates and clearing dates restores other filtered results", async () => {
+    const responseEvents = searchableEvents.map((event) => ({ ...event }));
+    const originalEvents = responseEvents.map((event) => ({ ...event }));
+    const get = await renderDiscoverWithEvents(responseEvents);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByRole("searchbox", { name: /search events by name/i }), "Print");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: /filter events by category/i }),
+      "Arts",
+    );
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: /filter events by venue/i }),
+      "Workshop Hall",
+    );
+    fireEvent.change(screen.getByLabelText("Start date"), {
+      target: { value: "2027-05-21" },
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "No events match your filters. Try adjusting your search or filters.",
+    );
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+
+    fireEvent.change(screen.getByLabelText("Start date"), {
+      target: { value: "" },
+    });
+
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+    expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+    expect(responseEvents).toEqual(originalEvents);
     expect(get).toHaveBeenCalledTimes(1);
   });
 });

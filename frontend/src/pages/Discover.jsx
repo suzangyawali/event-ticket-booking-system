@@ -13,12 +13,30 @@ function getAvailableEventValues(events, property) {
   )];
 }
 
+function getUtcDateKey(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : null;
+}
+
+function isWithinDateRange(value, startDate, endDate) {
+  if (!startDate && !endDate) return true;
+
+  const eventDate = getUtcDateKey(value);
+  return eventDate !== null
+    && (!startDate || eventDate >= startDate)
+    && (!endDate || eventDate <= endDate);
+}
+
 export default function Discover() {
   const [events, setEvents] = useState([]);
   const [requestStatus, setRequestStatus] = useState("loading");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedVenue, setSelectedVenue] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
 
   useEffect(() => {
     let isActive = true;
@@ -51,7 +69,8 @@ export default function Discover() {
   const hasNameQuery = normalizedQuery.length > 0;
   const hasCategoryFilter = selectedCategory.length > 0;
   const hasVenueFilter = selectedVenue.length > 0;
-  const hasActiveFilters = hasNameQuery || hasCategoryFilter || hasVenueFilter;
+  const hasDateFilter = Boolean(startDate || endDate);
+  const hasActiveFilters = hasNameQuery || hasCategoryFilter || hasVenueFilter || hasDateFilter;
   const visibleEvents = hasActiveFilters
     ? events.filter((event) => {
       const matchesName = !hasNameQuery
@@ -59,11 +78,18 @@ export default function Discover() {
       const matchesCategory = !hasCategoryFilter
         || event.category === selectedCategory;
       const matchesVenue = !hasVenueFilter || event.venue === selectedVenue;
+      const matchesDateRange = isWithinDateRange(event.date, startDate, endDate);
 
-      return matchesName && matchesCategory && matchesVenue;
+      return matchesName
+        && matchesCategory
+        && matchesVenue
+        && matchesDateRange;
     })
     : events;
-  const hasNoSearchMatches = hasNameQuery && visibleEvents.length === 0;
+  const hasNoFilterMatches = hasActiveFilters && visibleEvents.length === 0;
+  const noResultsMessage = hasNameQuery && !hasDateFilter
+    ? "No events match your search. Try another name."
+    : "No events match your filters. Try adjusting your search or filters.";
 
   let eventContent;
   switch (requestStatus) {
@@ -97,7 +123,7 @@ export default function Discover() {
           <>
             <div
               aria-label="Event filters"
-              className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
               role="group"
             >
               <label className="grid gap-2 text-sm font-medium text-ink">
@@ -140,10 +166,28 @@ export default function Discover() {
                   ))}
                 </select>
               </label>
+              <label className="grid gap-2 text-sm font-medium text-ink">
+                Start date
+                <input
+                  className={filterControlClassName}
+                  onChange={(event) => setStartDate(event.target.value)}
+                  type="date"
+                  value={startDate}
+                />
+              </label>
+              <label className="grid gap-2 text-sm font-medium text-ink">
+                End date
+                <input
+                  className={filterControlClassName}
+                  onChange={(event) => setEndDate(event.target.value)}
+                  type="date"
+                  value={endDate}
+                />
+              </label>
             </div>
-            {hasNoSearchMatches ? (
+            {hasNoFilterMatches ? (
               <p aria-live="polite" className="border-y border-rule py-8 text-base text-muted-ink sm:py-10" role="status">
-                No events match your search. Try another name.
+                {noResultsMessage}
               </p>
             ) : (
               <EventList events={visibleEvents} />
