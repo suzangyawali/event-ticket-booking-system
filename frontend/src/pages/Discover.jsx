@@ -6,6 +6,7 @@ export default function Discover() {
   const [events, setEvents] = useState([]);
   const [requestStatus, setRequestStatus] = useState("loading");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
 
   useEffect(() => {
     let isActive = true;
@@ -33,9 +34,25 @@ export default function Discover() {
   }, []);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const visibleEvents = normalizedQuery
-    ? events.filter((event) => event.name.toLowerCase().includes(normalizedQuery))
+  const categories = [...new Set(
+    events
+      .map((event) => event.category)
+      .filter((category) => typeof category === "string" && category.trim()),
+  )];
+  const hasNameQuery = normalizedQuery.length > 0;
+  const hasCategoryFilter = selectedCategory.length > 0;
+  const hasActiveFilters = hasNameQuery || hasCategoryFilter;
+  const visibleEvents = hasActiveFilters
+    ? events.filter((event) => {
+      const matchesName = !hasNameQuery
+        || event.name.toLowerCase().includes(normalizedQuery);
+      const matchesCategory = !hasCategoryFilter
+        || event.category === selectedCategory;
+
+      return matchesName && matchesCategory;
+    })
     : events;
+  const hasNoSearchMatches = hasNameQuery && visibleEvents.length === 0;
 
   let eventContent;
   switch (requestStatus) {
@@ -67,17 +84,38 @@ export default function Discover() {
       } else {
         eventContent = (
           <>
-            <label className="mb-6 grid max-w-xl gap-2 text-sm font-medium text-ink">
-              Search events by name
-              <input
-                className="min-h-12 w-full border border-rule bg-paper px-4 py-3 text-base text-ink placeholder:text-muted-ink focus:border-fora-purple focus:outline-2 focus:outline-offset-2 focus:outline-fora-purple"
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search event names"
-                type="search"
-                value={searchQuery}
-              />
-            </label>
-            {normalizedQuery && visibleEvents.length === 0 ? (
+            <div
+              aria-label="Event filters"
+              className="mb-6 grid gap-4 sm:grid-cols-2"
+              role="group"
+            >
+              <label className="grid gap-2 text-sm font-medium text-ink">
+                Search events by name
+                <input
+                  className="min-h-12 w-full border border-rule bg-paper px-4 py-3 text-base text-ink placeholder:text-muted-ink focus:border-fora-purple focus:outline-2 focus:outline-offset-2 focus:outline-fora-purple"
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Search event names"
+                  type="search"
+                  value={searchQuery}
+                />
+              </label>
+              <label className="grid gap-2 text-sm font-medium text-ink">
+                Filter events by category
+                <select
+                  className="min-h-12 w-full border border-rule bg-paper px-4 py-3 text-base text-ink focus:border-fora-purple focus:outline-2 focus:outline-offset-2 focus:outline-fora-purple"
+                  onChange={(event) => setSelectedCategory(event.target.value)}
+                  value={selectedCategory}
+                >
+                  <option value="">All categories</option>
+                  {categories.map((category) => (
+                    <option aria-label={category} key={category} value={category}>
+                      {category} events
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {hasNoSearchMatches ? (
               <p aria-live="polite" className="border-y border-rule py-8 text-base text-muted-ink sm:py-10" role="status">
                 No events match your search. Try another name.
               </p>

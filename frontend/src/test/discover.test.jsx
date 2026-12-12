@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "../api/axios.js";
@@ -30,6 +30,17 @@ const searchableEvents = [
     seatsAvailable: 26,
   },
 ];
+
+async function renderDiscoverWithEvents(responseEvents = searchableEvents) {
+  const get = vi.spyOn(apiClient, "get").mockResolvedValue({
+    data: { events: responseEvents },
+  });
+
+  render(<Discover />);
+  await screen.findByText("Night Garden Sounds");
+
+  return get;
+}
 
 describe("Discover page", () => {
   afterEach(() => {
@@ -162,5 +173,83 @@ describe("Discover page", () => {
     expect(await screen.findByText("Printmakers After Dark")).toBeInTheDocument();
     expect(screen.getByText("Night Garden Sounds")).toBeInTheDocument();
     expect(responseEvents).toEqual(originalEvents);
+  });
+
+  it("filters by category without mutating events or making another request", async () => {
+    const responseEvents = searchableEvents.map((event) => ({ ...event }));
+    const originalEvents = responseEvents.map((event) => ({ ...event }));
+    const get = await renderDiscoverWithEvents(responseEvents);
+    const user = userEvent.setup();
+    const categoryFilter = screen.getByRole("combobox", {
+      name: /filter events by category/i,
+    });
+    const artsOption = within(categoryFilter).getByRole("option", { name: "Arts" });
+
+    await user.selectOptions(categoryFilter, artsOption);
+
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+    expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+    expect(responseEvents).toEqual(originalEvents);
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("restores events from all categories when All categories is selected", async () => {
+    await renderDiscoverWithEvents();
+    const user = userEvent.setup();
+    const categoryFilter = screen.getByRole("combobox", {
+      name: /filter events by category/i,
+    });
+
+    await user.selectOptions(
+      categoryFilter,
+      within(categoryFilter).getByRole("option", { name: "Arts" }),
+    );
+    expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+
+    await user.selectOptions(
+      categoryFilter,
+      within(categoryFilter).getByRole("option", { name: "All categories" }),
+    );
+
+    expect(screen.getByText("Night Garden Sounds")).toBeInTheDocument();
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+  });
+
+  it("combines category filtering with the event-name search", async () => {
+    const get = await renderDiscoverWithEvents();
+    const user = userEvent.setup();
+    const categoryFilter = screen.getByRole("combobox", {
+      name: /filter events by category/i,
+    });
+    const search = screen.getByRole("searchbox", { name: /search events by name/i });
+
+    await user.type(search, "Print");
+    await user.selectOptions(
+      categoryFilter,
+      within(categoryFilter).getByRole("option", { name: "Arts" }),
+    );
+
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+    expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a helpful no-results message when a category has no search matches", async () => {
+    await renderDiscoverWithEvents();
+    const user = userEvent.setup();
+    const categoryFilter = screen.getByRole("combobox", {
+      name: /filter events by category/i,
+    });
+    const search = screen.getByRole("searchbox", { name: /search events by name/i });
+
+    await user.type(search, "Night");
+    await user.selectOptions(
+      categoryFilter,
+      within(categoryFilter).getByRole("option", { name: "Arts" }),
+    );
+
+    expect(screen.getByText("No events match your search. Try another name."))
+      .toBeInTheDocument();
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
   });
 });
