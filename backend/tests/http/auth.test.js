@@ -125,6 +125,14 @@ describe("Auth HTTP API", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.user).toMatchObject({ id: "1", role: "USER" });
+    expect(response.headers["cache-control"]).toBe("no-store");
+  });
+
+  it("prevents caching unauthenticated current-user responses", async () => {
+    const response = await request(createTestApp()).get("/api/auth/me");
+
+    expect(response.status).toBe(401);
+    expect(response.headers["cache-control"]).toBe("no-store");
   });
 
   it("logs out by clearing the authentication cookie", async () => {

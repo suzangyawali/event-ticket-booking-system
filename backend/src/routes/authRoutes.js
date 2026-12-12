@@ -39,11 +39,19 @@ function createAuthRouter(authService, tokenService) {
     return res.status(204).end();
   });
 
-  router.get("/me", authenticate(tokenService), (req, res) => {
-    return res.status(200).json({
-      user: { id: req.auth.sub, role: req.auth.role },
-    });
-  });
+  router.get(
+    "/me",
+    (req, res, next) => {
+      res.set("Cache-Control", "no-store");
+      next();
+    },
+    authenticate(tokenService),
+    (req, res) => {
+      return res.status(200).json({
+        user: { id: req.auth.sub, role: req.auth.role },
+      });
+    },
+  );
 
   return router;
 }
