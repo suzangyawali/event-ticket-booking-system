@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { EventCard } from "../components/events/EventCard.jsx";
 
@@ -15,7 +16,7 @@ const event = {
 
 describe("EventCard", () => {
   it("displays the event name, venue, category, date, and ticket price", () => {
-    render(<EventCard event={event} />);
+    render(<MemoryRouter><EventCard event={event} /></MemoryRouter>);
 
     expect(screen.getByText("Night Garden Sounds")).toBeInTheDocument();
     expect(screen.getByText("The Glasshouse")).toBeInTheDocument();

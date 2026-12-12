@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { Link } from "react-router-dom";
 
 const eventDateFormatter = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
@@ -81,6 +82,14 @@ export function EventCard({ event: providedEvent = {} }) {
           </dd>
         </div>
       </dl>
+      {event._id && (
+        <Link
+          className="mt-5 inline-flex min-h-11 w-fit items-center border border-rule px-4 text-sm font-medium text-ink no-underline hover:border-fora-purple hover:text-fora-purple focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fora-purple"
+          to={`/events/${event._id}`}
+        >
+          Explore event
+        </Link>
+      )}
     </article>
   );
 }

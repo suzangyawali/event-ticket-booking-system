@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { EventList } from "../components/events/EventList.jsx";
 
@@ -27,7 +28,7 @@ const events = [
 
 describe("EventList", () => {
   it("displays the names and venues of events supplied through props", () => {
-    render(<EventList events={events} />);
+    render(<MemoryRouter><EventList events={events} /></MemoryRouter>);
 
     expect(screen.getByText("Night Garden Sounds")).toBeInTheDocument();
     expect(screen.getByText("The Glasshouse")).toBeInTheDocument();
@@ -36,7 +37,7 @@ describe("EventList", () => {
   });
 
   it("renders multiple events with their complete EventCard details", () => {
-    render(<EventList events={events} />);
+    render(<MemoryRouter><EventList events={events} /></MemoryRouter>);
 
     expect(screen.getByText("Night Garden Sounds")).toBeInTheDocument();
     expect(screen.getByText("The Glasshouse")).toBeInTheDocument();

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "../api/axios.js";
 import Discover from "../pages/Discover.jsx";
@@ -102,7 +103,7 @@ async function renderDiscoverWithEvents(responseEvents = searchableEvents) {
     data: { events: responseEvents },
   });
 
-  render(<Discover />);
+  render(<MemoryRouter><Discover /></MemoryRouter>);
   await screen.findByText(responseEvents[0].name);
 
   return get;
@@ -118,7 +119,7 @@ describe("Discover page", () => {
       data: { events },
     });
 
-    render(<Discover />);
+    render(<MemoryRouter><Discover /></MemoryRouter>);
 
     expect(await screen.findByText("Night Garden Sounds")).toBeInTheDocument();
     expect(
@@ -138,7 +139,7 @@ describe("Discover page", () => {
     });
     vi.spyOn(apiClient, "get").mockReturnValue(request);
 
-    render(<Discover />);
+    render(<MemoryRouter><Discover /></MemoryRouter>);
 
     expect(screen.getByRole("status")).toHaveTextContent(/loading events/i);
 
@@ -156,7 +157,7 @@ describe("Discover page", () => {
       data: { events: [] },
     });
 
-    render(<Discover />);
+    render(<MemoryRouter><Discover /></MemoryRouter>);
 
     await waitFor(() => {
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -172,7 +173,7 @@ describe("Discover page", () => {
     vi.spyOn(apiClient, "get").mockRejectedValue(new Error("Network Error"));
     vi.spyOn(console, "error").mockImplementation(() => {});
 
-    render(<Discover />);
+    render(<MemoryRouter><Discover /></MemoryRouter>);
 
     await waitFor(() => {
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -193,7 +194,7 @@ describe("Discover page", () => {
     });
     const user = userEvent.setup();
 
-    render(<Discover />);
+    render(<MemoryRouter><Discover /></MemoryRouter>);
 
     expect(await screen.findByText("Night Garden Sounds")).toBeInTheDocument();
     const search = screen.getByRole("searchbox", { name: /search events by name/i });
@@ -210,7 +211,7 @@ describe("Discover page", () => {
     });
     const user = userEvent.setup();
 
-    render(<Discover />);
+    render(<MemoryRouter><Discover /></MemoryRouter>);
 
     expect(await screen.findByText("Night Garden Sounds")).toBeInTheDocument();
     const search = screen.getByRole("searchbox", { name: /search events by name/i });
@@ -230,7 +231,7 @@ describe("Discover page", () => {
     });
     const user = userEvent.setup();
 
-    render(<Discover />);
+    render(<MemoryRouter><Discover /></MemoryRouter>);
 
     expect(await screen.findByText("Night Garden Sounds")).toBeInTheDocument();
     const search = screen.getByRole("searchbox", { name: /search events by name/i });
