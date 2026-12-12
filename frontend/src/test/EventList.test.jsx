@@ -34,4 +34,20 @@ describe("EventList", () => {
     expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
     expect(screen.getByText("Workshop Hall")).toBeInTheDocument();
   });
+
+  it("renders multiple events with their complete EventCard details", () => {
+    render(<EventList events={events} />);
+
+    expect(screen.getByText("Night Garden Sounds")).toBeInTheDocument();
+    expect(screen.getByText("The Glasshouse")).toBeInTheDocument();
+    expect(screen.getByText("Music")).toBeInTheDocument();
+    expect(screen.getByText("May 14, 2027")).toBeInTheDocument();
+    expect(screen.getByText("$32.00")).toBeInTheDocument();
+
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+    expect(screen.getByText("Workshop Hall")).toBeInTheDocument();
+    expect(screen.getByText("Arts")).toBeInTheDocument();
+    expect(screen.getByText("May 20, 2027")).toBeInTheDocument();
+    expect(screen.getByText("$18.00")).toBeInTheDocument();
+  });
 });
