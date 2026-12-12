@@ -14,7 +14,7 @@ const accountLinkClassName =
 const createAccountLinkClassName =
   "inline-flex min-h-10 items-center justify-center bg-fora-purple px-3 text-sm font-medium text-white no-underline transition-colors hover:bg-[#65358f] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fora-purple sm:px-4";
 
-export function SiteNavigation({ authenticated = false }) {
+export function SiteNavigation({ authenticated = false, isAdmin = false }) {
   const headerClassName = [
     "grid min-h-16 grid-cols-[1fr_auto] items-center gap-x-2 border-b border-rule bg-paper px-3 text-ink sm:gap-x-4 sm:px-6 lg:px-12",
     authenticated ? "sm:grid-cols-[auto_1fr]" : "sm:grid-cols-[1fr_auto_1fr]",
@@ -43,6 +43,11 @@ export function SiteNavigation({ authenticated = false }) {
         {authenticated && (
           <NavLink className={navigationLinkClassName} to="/bookings">
             My Bookings
+          </NavLink>
+        )}
+        {authenticated && isAdmin && (
+          <NavLink className={navigationLinkClassName} to="/admin/events">
+            Manage events
           </NavLink>
         )}
       </nav>
