@@ -55,7 +55,10 @@ describe("Discover page", () => {
     render(<Discover />);
 
     expect(await screen.findByText("Night Garden Sounds")).toBeInTheDocument();
-    expect(screen.getByText("The Glasshouse")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("article", { name: "Night Garden Sounds" }))
+        .getByText("The Glasshouse"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Music")).toBeInTheDocument();
     expect(screen.getByText("May 14, 2027")).toBeInTheDocument();
     expect(screen.getByText("$32.50")).toBeInTheDocument();
@@ -251,5 +254,119 @@ describe("Discover page", () => {
     expect(screen.getByText("No events match your search. Try another name."))
       .toBeInTheDocument();
     expect(screen.queryAllByRole("article")).toHaveLength(0);
+  });
+
+  it("provides dynamically derived venue options and filters events without another request", async () => {
+    const responseEvents = searchableEvents.map((event) => ({ ...event }));
+    const originalEvents = responseEvents.map((event) => ({ ...event }));
+    const get = await renderDiscoverWithEvents(responseEvents);
+    const user = userEvent.setup();
+    const venueFilter = screen.getByRole("combobox", {
+      name: /filter events by venue/i,
+    });
+
+    expect(venueFilter).toHaveValue("");
+    expect(within(venueFilter).getByRole("option", { name: "All venues" }))
+      .toBeInTheDocument();
+    expect(within(venueFilter).getByRole("option", { name: "The Glasshouse" }))
+      .toBeInTheDocument();
+    expect(within(venueFilter).getByRole("option", { name: "Workshop Hall" }))
+      .toBeInTheDocument();
+    expect(within(venueFilter).queryByRole("option", { name: "Unlisted Venue" }))
+      .not.toBeInTheDocument();
+
+    await user.selectOptions(
+      venueFilter,
+      within(venueFilter).getByRole("option", { name: "Workshop Hall" }),
+    );
+
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+    expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+    expect(responseEvents).toEqual(originalEvents);
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("combines venue, category, and name filters using AND logic", async () => {
+    const get = await renderDiscoverWithEvents();
+    const user = userEvent.setup();
+    const venueFilter = screen.getByRole("combobox", {
+      name: /filter events by venue/i,
+    });
+    const categoryFilter = screen.getByRole("combobox", {
+      name: /filter events by category/i,
+    });
+    const search = screen.getByRole("searchbox", { name: /search events by name/i });
+
+    await user.type(search, "Print");
+    await user.selectOptions(
+      categoryFilter,
+      within(categoryFilter).getByRole("option", { name: "Arts" }),
+    );
+    await user.selectOptions(
+      venueFilter,
+      within(venueFilter).getByRole("option", { name: "Workshop Hall" }),
+    );
+
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+    expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no results when the combined venue, category, and name filters do not match", async () => {
+    await renderDiscoverWithEvents();
+    const user = userEvent.setup();
+    const venueFilter = screen.getByRole("combobox", {
+      name: /filter events by venue/i,
+    });
+    const categoryFilter = screen.getByRole("combobox", {
+      name: /filter events by category/i,
+    });
+    const search = screen.getByRole("searchbox", { name: /search events by name/i });
+
+    await user.type(search, "Night");
+    await user.selectOptions(
+      categoryFilter,
+      within(categoryFilter).getByRole("option", { name: "Arts" }),
+    );
+    await user.selectOptions(
+      venueFilter,
+      within(venueFilter).getByRole("option", { name: "Workshop Hall" }),
+    );
+
+    expect(screen.getByText("No events match your search. Try another name."))
+      .toBeInTheDocument();
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+  });
+
+  it("restores results for the active name and category filters when venue is cleared", async () => {
+    const get = await renderDiscoverWithEvents();
+    const user = userEvent.setup();
+    const venueFilter = screen.getByRole("combobox", {
+      name: /filter events by venue/i,
+    });
+    const categoryFilter = screen.getByRole("combobox", {
+      name: /filter events by category/i,
+    });
+    const search = screen.getByRole("searchbox", { name: /search events by name/i });
+
+    await user.type(search, "Print");
+    await user.selectOptions(
+      categoryFilter,
+      within(categoryFilter).getByRole("option", { name: "Arts" }),
+    );
+    await user.selectOptions(
+      venueFilter,
+      within(venueFilter).getByRole("option", { name: "Workshop Hall" }),
+    );
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+
+    await user.selectOptions(
+      venueFilter,
+      within(venueFilter).getByRole("option", { name: "All venues" }),
+    );
+
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+    expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(1);
   });
 });

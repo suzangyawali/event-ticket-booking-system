@@ -2,11 +2,23 @@ import { useEffect, useState } from "react";
 import { apiClient } from "../api/axios.js";
 import { EventList } from "../components/events/EventList.jsx";
 
+const filterControlClassName =
+  "min-h-12 w-full border border-rule bg-paper px-4 py-3 text-base text-ink focus:border-fora-purple focus:outline-2 focus:outline-offset-2 focus:outline-fora-purple";
+
+function getAvailableEventValues(events, property) {
+  return [...new Set(
+    events
+      .map((event) => event[property])
+      .filter((value) => typeof value === "string" && value.trim()),
+  )];
+}
+
 export default function Discover() {
   const [events, setEvents] = useState([]);
   const [requestStatus, setRequestStatus] = useState("loading");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedVenue, setSelectedVenue] = useState("");
 
   useEffect(() => {
     let isActive = true;
@@ -34,22 +46,21 @@ export default function Discover() {
   }, []);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const categories = [...new Set(
-    events
-      .map((event) => event.category)
-      .filter((category) => typeof category === "string" && category.trim()),
-  )];
+  const categories = getAvailableEventValues(events, "category");
+  const venues = getAvailableEventValues(events, "venue");
   const hasNameQuery = normalizedQuery.length > 0;
   const hasCategoryFilter = selectedCategory.length > 0;
-  const hasActiveFilters = hasNameQuery || hasCategoryFilter;
+  const hasVenueFilter = selectedVenue.length > 0;
+  const hasActiveFilters = hasNameQuery || hasCategoryFilter || hasVenueFilter;
   const visibleEvents = hasActiveFilters
     ? events.filter((event) => {
       const matchesName = !hasNameQuery
         || event.name.toLowerCase().includes(normalizedQuery);
       const matchesCategory = !hasCategoryFilter
         || event.category === selectedCategory;
+      const matchesVenue = !hasVenueFilter || event.venue === selectedVenue;
 
-      return matchesName && matchesCategory;
+      return matchesName && matchesCategory && matchesVenue;
     })
     : events;
   const hasNoSearchMatches = hasNameQuery && visibleEvents.length === 0;
@@ -86,13 +97,13 @@ export default function Discover() {
           <>
             <div
               aria-label="Event filters"
-              className="mb-6 grid gap-4 sm:grid-cols-2"
+              className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
               role="group"
             >
               <label className="grid gap-2 text-sm font-medium text-ink">
                 Search events by name
                 <input
-                  className="min-h-12 w-full border border-rule bg-paper px-4 py-3 text-base text-ink placeholder:text-muted-ink focus:border-fora-purple focus:outline-2 focus:outline-offset-2 focus:outline-fora-purple"
+                  className={`${filterControlClassName} placeholder:text-muted-ink`}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder="Search event names"
                   type="search"
@@ -102,7 +113,7 @@ export default function Discover() {
               <label className="grid gap-2 text-sm font-medium text-ink">
                 Filter events by category
                 <select
-                  className="min-h-12 w-full border border-rule bg-paper px-4 py-3 text-base text-ink focus:border-fora-purple focus:outline-2 focus:outline-offset-2 focus:outline-fora-purple"
+                  className={filterControlClassName}
                   onChange={(event) => setSelectedCategory(event.target.value)}
                   value={selectedCategory}
                 >
@@ -110,6 +121,21 @@ export default function Discover() {
                   {categories.map((category) => (
                     <option aria-label={category} key={category} value={category}>
                       {category} events
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="grid gap-2 text-sm font-medium text-ink">
+                Filter events by venue
+                <select
+                  className={filterControlClassName}
+                  onChange={(event) => setSelectedVenue(event.target.value)}
+                  value={selectedVenue}
+                >
+                  <option value="">All venues</option>
+                  {venues.map((venue) => (
+                    <option key={venue} value={venue}>
+                      {venue}
                     </option>
                   ))}
                 </select>
