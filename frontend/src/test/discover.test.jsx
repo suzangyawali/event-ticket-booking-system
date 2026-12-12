@@ -64,6 +64,39 @@ const dateRangeEvents = [
   },
 ];
 
+const priceRangeEvents = [
+  {
+    ...searchableEvents[0],
+    _id: "event-below-price-range",
+    name: "Below the Price Range",
+    ticketPrice: 17.99,
+  },
+  {
+    ...searchableEvents[1],
+    _id: "event-minimum-price-boundary",
+    name: "Minimum Price Gathering",
+    ticketPrice: 18,
+  },
+  {
+    ...searchableEvents[0],
+    _id: "event-middle-price-range",
+    name: "Midrange Concert",
+    ticketPrice: 25,
+  },
+  {
+    ...searchableEvents[0],
+    _id: "event-maximum-price-boundary",
+    name: "Maximum Price Concert",
+    ticketPrice: 32.5,
+  },
+  {
+    ...searchableEvents[1],
+    _id: "event-above-price-range",
+    name: "Above the Price Range",
+    ticketPrice: 32.51,
+  },
+];
+
 async function renderDiscoverWithEvents(responseEvents = searchableEvents) {
   const get = vi.spyOn(apiClient, "get").mockResolvedValue({
     data: { events: responseEvents },
@@ -490,6 +523,117 @@ describe("Discover page", () => {
     expect(screen.queryAllByRole("article")).toHaveLength(0);
 
     fireEvent.change(screen.getByLabelText("Start date"), {
+      target: { value: "" },
+    });
+
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+    expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+    expect(responseEvents).toEqual(originalEvents);
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("provides accessible minimum and maximum price controls and includes range boundaries", async () => {
+    await renderDiscoverWithEvents(priceRangeEvents);
+    const minimumPrice = screen.getByLabelText("Minimum ticket price");
+    const maximumPrice = screen.getByLabelText("Maximum ticket price");
+
+    expect(minimumPrice).toHaveAttribute("type", "number");
+    expect(maximumPrice).toHaveAttribute("type", "number");
+    fireEvent.change(minimumPrice, { target: { value: "18" } });
+    fireEvent.change(maximumPrice, { target: { value: "32.5" } });
+
+    expect(screen.getByText("Minimum Price Gathering")).toBeInTheDocument();
+    expect(screen.getByText("Midrange Concert")).toBeInTheDocument();
+    expect(screen.getByText("Maximum Price Concert")).toBeInTheDocument();
+    expect(screen.queryByText("Below the Price Range")).not.toBeInTheDocument();
+    expect(screen.queryByText("Above the Price Range")).not.toBeInTheDocument();
+  });
+
+  it("filters using only a minimum price or only a maximum price", async () => {
+    await renderDiscoverWithEvents(priceRangeEvents);
+    const minimumPrice = screen.getByLabelText("Minimum ticket price");
+    const maximumPrice = screen.getByLabelText("Maximum ticket price");
+
+    fireEvent.change(minimumPrice, { target: { value: "25" } });
+
+    expect(screen.queryByText("Below the Price Range")).not.toBeInTheDocument();
+    expect(screen.queryByText("Minimum Price Gathering")).not.toBeInTheDocument();
+    expect(screen.getByText("Midrange Concert")).toBeInTheDocument();
+    expect(screen.getByText("Maximum Price Concert")).toBeInTheDocument();
+    expect(screen.getByText("Above the Price Range")).toBeInTheDocument();
+
+    fireEvent.change(minimumPrice, { target: { value: "" } });
+    fireEvent.change(maximumPrice, { target: { value: "25" } });
+
+    expect(screen.getByText("Below the Price Range")).toBeInTheDocument();
+    expect(screen.getByText("Minimum Price Gathering")).toBeInTheDocument();
+    expect(screen.getByText("Midrange Concert")).toBeInTheDocument();
+    expect(screen.queryByText("Maximum Price Concert")).not.toBeInTheDocument();
+    expect(screen.queryByText("Above the Price Range")).not.toBeInTheDocument();
+  });
+
+  it("combines price filtering with name, category, venue, and date filters", async () => {
+    const get = await renderDiscoverWithEvents(searchableEvents);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByRole("searchbox", { name: /search events by name/i }), "Print");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: /filter events by category/i }),
+      "Arts",
+    );
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: /filter events by venue/i }),
+      "Workshop Hall",
+    );
+    fireEvent.change(screen.getByLabelText("Start date"), {
+      target: { value: "2027-05-20" },
+    });
+    fireEvent.change(screen.getByLabelText("End date"), {
+      target: { value: "2027-05-20" },
+    });
+    fireEvent.change(screen.getByLabelText("Minimum ticket price"), {
+      target: { value: "18" },
+    });
+    fireEvent.change(screen.getByLabelText("Maximum ticket price"), {
+      target: { value: "18" },
+    });
+
+    expect(screen.getByText("Printmakers After Dark")).toBeInTheDocument();
+    expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows no results for unmatched prices and clearing price bounds restores the other filters", async () => {
+    const responseEvents = searchableEvents.map((event) => ({ ...event }));
+    const originalEvents = responseEvents.map((event) => ({ ...event }));
+    const get = await renderDiscoverWithEvents(responseEvents);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByRole("searchbox", { name: /search events by name/i }), "Print");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: /filter events by category/i }),
+      "Arts",
+    );
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: /filter events by venue/i }),
+      "Workshop Hall",
+    );
+    fireEvent.change(screen.getByLabelText("Start date"), {
+      target: { value: "2027-05-20" },
+    });
+    fireEvent.change(screen.getByLabelText("End date"), {
+      target: { value: "2027-05-20" },
+    });
+    fireEvent.change(screen.getByLabelText("Minimum ticket price"), {
+      target: { value: "30" },
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "No events match your filters. Try adjusting your search or filters.",
+    );
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+
+    fireEvent.change(screen.getByLabelText("Minimum ticket price"), {
       target: { value: "" },
     });
 

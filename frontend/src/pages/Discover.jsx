@@ -29,6 +29,14 @@ function isWithinDateRange(value, startDate, endDate) {
     && (!endDate || eventDate <= endDate);
 }
 
+function isWithinPriceRange(value, minimumPrice, maximumPrice) {
+  if (minimumPrice === null && maximumPrice === null) return true;
+  if (!Number.isFinite(value)) return false;
+
+  return (minimumPrice === null || value >= minimumPrice)
+    && (maximumPrice === null || value <= maximumPrice);
+}
+
 export default function Discover() {
   const [events, setEvents] = useState([]);
   const [requestStatus, setRequestStatus] = useState("loading");
@@ -37,6 +45,8 @@ export default function Discover() {
   const [selectedVenue, setSelectedVenue] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [minimumPrice, setMinimumPrice] = useState("");
+  const [maximumPrice, setMaximumPrice] = useState("");
 
   useEffect(() => {
     let isActive = true;
@@ -70,7 +80,14 @@ export default function Discover() {
   const hasCategoryFilter = selectedCategory.length > 0;
   const hasVenueFilter = selectedVenue.length > 0;
   const hasDateFilter = Boolean(startDate || endDate);
-  const hasActiveFilters = hasNameQuery || hasCategoryFilter || hasVenueFilter || hasDateFilter;
+  const minimumPriceValue = minimumPrice === "" ? null : Number(minimumPrice);
+  const maximumPriceValue = maximumPrice === "" ? null : Number(maximumPrice);
+  const hasPriceFilter = minimumPriceValue !== null || maximumPriceValue !== null;
+  const hasActiveFilters = hasNameQuery
+    || hasCategoryFilter
+    || hasVenueFilter
+    || hasDateFilter
+    || hasPriceFilter;
   const visibleEvents = hasActiveFilters
     ? events.filter((event) => {
       const matchesName = !hasNameQuery
@@ -79,15 +96,21 @@ export default function Discover() {
         || event.category === selectedCategory;
       const matchesVenue = !hasVenueFilter || event.venue === selectedVenue;
       const matchesDateRange = isWithinDateRange(event.date, startDate, endDate);
+      const matchesPriceRange = isWithinPriceRange(
+        event.ticketPrice,
+        minimumPriceValue,
+        maximumPriceValue,
+      );
 
       return matchesName
         && matchesCategory
         && matchesVenue
-        && matchesDateRange;
+        && matchesDateRange
+        && matchesPriceRange;
     })
     : events;
   const hasNoFilterMatches = hasActiveFilters && visibleEvents.length === 0;
-  const noResultsMessage = hasNameQuery && !hasDateFilter
+  const noResultsMessage = hasNameQuery && !hasDateFilter && !hasPriceFilter
     ? "No events match your search. Try another name."
     : "No events match your filters. Try adjusting your search or filters.";
 
@@ -182,6 +205,28 @@ export default function Discover() {
                   onChange={(event) => setEndDate(event.target.value)}
                   type="date"
                   value={endDate}
+                />
+              </label>
+              <label className="grid gap-2 text-sm font-medium text-ink">
+                Minimum ticket price
+                <input
+                  className={filterControlClassName}
+                  min="0"
+                  onChange={(event) => setMinimumPrice(event.target.value)}
+                  step="any"
+                  type="number"
+                  value={minimumPrice}
+                />
+              </label>
+              <label className="grid gap-2 text-sm font-medium text-ink">
+                Maximum ticket price
+                <input
+                  className={filterControlClassName}
+                  min="0"
+                  onChange={(event) => setMaximumPrice(event.target.value)}
+                  step="any"
+                  type="number"
+                  value={maximumPrice}
                 />
               </label>
             </div>
