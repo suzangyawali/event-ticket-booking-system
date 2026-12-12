@@ -63,6 +63,15 @@ function createEventRouter(eventService, tokenService) {
     }
   });
 
+  router.get("/:id", authenticate(tokenService), async (req, res, next) => {
+    try {
+      const event = await eventService.getById(req.params.id);
+      return res.status(200).json({ event });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   router.get("/", authenticate(tokenService), async (req, res, next) => {
     try {
       const events = await eventService.listUpcoming();

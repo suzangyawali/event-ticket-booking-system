@@ -123,6 +123,25 @@ class EventService {
     return this.repository.search(filters);
   }
 
+  async getById(id) {
+    if (!this.repository || typeof this.repository.findById !== "function") {
+      throw new Error("An event repository with a findById method is required");
+    }
+
+    try {
+      const event = await this.repository.findById(id);
+      if (!event) {
+        throw new NotFoundError("Event not found");
+      }
+      return event;
+    } catch (error) {
+      if (error?.name === "CastError") {
+        throw new ValidationError("Event ID is invalid");
+      }
+      throw error;
+    }
+  }
+
   async book(eventId, userId, tickets) {
     if (!Number.isInteger(tickets) || tickets < 1) {
       throw new ValidationError("Tickets must be a positive whole number");
