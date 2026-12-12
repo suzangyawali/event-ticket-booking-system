@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "../api/axios.js";
 import Discover from "../pages/Discover.jsx";
@@ -34,5 +34,25 @@ describe("Discover page", () => {
     expect(screen.getByText("May 14, 2027")).toBeInTheDocument();
     expect(screen.getByText("$32.50")).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith("/api/events");
+  });
+
+  it("shows loading while events are pending and removes it after they render", async () => {
+    let resolveRequest;
+    const request = new Promise((resolve) => {
+      resolveRequest = resolve;
+    });
+    vi.spyOn(apiClient, "get").mockReturnValue(request);
+
+    render(<Discover />);
+
+    expect(screen.getByRole("status")).toHaveTextContent(/loading events/i);
+
+    await act(async () => {
+      resolveRequest({ data: { events } });
+      await request;
+    });
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByText("Night Garden Sounds")).toBeInTheDocument();
   });
 });

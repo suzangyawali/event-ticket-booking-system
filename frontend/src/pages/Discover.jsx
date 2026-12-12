@@ -4,18 +4,23 @@ import { EventList } from "../components/events/EventList.jsx";
 
 export default function Discover() {
   const [events, setEvents] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let isActive = true;
 
-    apiClient
-      .get("/api/events")
-      .then(({ data }) => {
+    async function fetchEvents() {
+      try {
+        const { data } = await apiClient.get("/api/events");
         if (isActive) setEvents(data.events);
-      })
-      .catch((error) => {
+      } catch (error) {
         if (isActive) console.error("Unable to load events", error);
-      });
+      } finally {
+        if (isActive) setIsLoading(false);
+      }
+    }
+
+    void fetchEvents();
 
     return () => {
       isActive = false;
@@ -33,7 +38,13 @@ export default function Discover() {
         </p>
       </header>
       <section aria-label="Upcoming events">
-        <EventList events={events} />
+        {isLoading ? (
+          <p className="text-sm text-muted-ink" role="status">
+            Loading events…
+          </p>
+        ) : (
+          <EventList events={events} />
+        )}
       </section>
     </main>
   );
