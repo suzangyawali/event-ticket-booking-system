@@ -67,33 +67,40 @@ function BookingRow({ booking, isCancelling, onCancel }) {
   const event = booking.event || {};
   const eventDate = getFormattedDate(event.date, eventDateFormatter);
   const bookingDate = getFormattedDate(booking.bookedAt, bookingDateFormatter);
-  const eventName = event.name || "Event details unavailable";
+  const eventName = typeof event.name === "string" && event.name.trim() ? event.name : null;
+  const venue = typeof event.venue === "string" && event.venue.trim() ? event.venue : null;
   const canCancel = canCancelBooking(booking);
+  const titleId = `booking-title-${booking._id}`;
 
   return (
     <article
-      aria-labelledby={`booking-title-${booking._id}`}
-      className="grid border-x border-b border-rule bg-white sm:grid-cols-[10rem_minmax(0,1fr)_15rem]"
+      aria-label={eventName ? undefined : `Booking ${booking._id}`}
+      aria-labelledby={eventName ? titleId : undefined}
+      className={`grid border-x border-b border-rule bg-white ${
+        eventDate
+          ? "sm:grid-cols-[10rem_minmax(0,1fr)_15rem]"
+          : "sm:grid-cols-[minmax(0,1fr)_15rem]"
+      }`}
     >
-      <div className="flex flex-col justify-center border-b border-rule bg-[#f3ede4] p-5 sm:border-b-0 sm:border-r sm:border-dashed">
-        <p className="text-sm font-medium text-muted-ink">Event date</p>
-        <p className="mt-2 text-lg font-semibold text-ink">
-          {eventDate ? (
+      {eventDate && (
+        <div className="flex flex-col justify-center border-b border-rule bg-[#f3ede4] p-5 sm:border-b-0 sm:border-r sm:border-dashed">
+          <p className="text-sm font-medium text-muted-ink">Event date</p>
+          <p className="mt-2 text-lg font-semibold text-ink">
             <time dateTime={eventDate.dateTime}>{eventDate.label}</time>
-          ) : "Date to be announced"}
-        </p>
-      </div>
+          </p>
+        </div>
+      )}
 
       <div className="min-w-0 p-5 sm:p-6">
-        <h2
-          className="break-words text-xl font-semibold tracking-tight text-ink sm:text-2xl"
-          id={`booking-title-${booking._id}`}
-        >
-          {eventName}
-        </h2>
-        <p className="mt-2 break-words text-base text-muted-ink">
-          {event.venue || "Venue to be announced"}
-        </p>
+        {eventName && (
+          <h2
+            className="break-words text-xl font-semibold tracking-tight text-ink sm:text-2xl"
+            id={titleId}
+          >
+            {eventName}
+          </h2>
+        )}
+        {venue && <p className="mt-2 break-words text-base text-muted-ink">{venue}</p>}
         <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-muted-ink">Booked on</dt>

@@ -126,6 +126,29 @@ describe("My Bookings page", () => {
     expect(screen.getAllByRole("button", { name: /cancel booking/i })).toHaveLength(1);
   });
 
+  it("does not offer cancellation when event timing is missing or invalid", async () => {
+    openBookingsPage([
+      { ...booking, _id: "booking-deleted-event", event: null },
+      {
+        ...booking,
+        _id: "booking-undated-event",
+        event: { ...booking.event, date: undefined },
+      },
+      {
+        ...booking,
+        _id: "booking-invalid-date",
+        event: { ...booking.event, date: "not-a-date" },
+      },
+    ]);
+
+    expect(await screen.findAllByText("Confirmed")).toHaveLength(3);
+    expect(screen.queryByText("Event details unavailable")).not.toBeInTheDocument();
+    expect(screen.queryByText("Venue to be announced")).not.toBeInTheDocument();
+    expect(screen.queryByText("Date to be announced")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /cancel booking/i }))
+      .not.toBeInTheDocument();
+  });
+
   it("cancels a booking and updates its status without refetching", async () => {
     const user = userEvent.setup();
     const { get, post } = openBookingsPage();

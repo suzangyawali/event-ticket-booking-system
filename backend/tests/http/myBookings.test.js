@@ -131,4 +131,23 @@ describe("GET /api/bookings/me", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ bookings: [] });
   });
+
+  it("returns a null event when a booking references a deleted event", async () => {
+    const event = await EventModel.create(eventData);
+    await BookingModel.create({
+      user: user._id,
+      event: event._id,
+      tickets: 1,
+      totalPrice: eventData.ticketPrice,
+    });
+    await EventModel.deleteOne({ _id: event._id });
+
+    const response = await request(app)
+      .get("/api/bookings/me")
+      .set("Cookie", userCookie);
+
+    expect(response.status).toBe(200);
+    expect(response.body.bookings).toHaveLength(1);
+    expect(response.body.bookings[0].event).toBeNull();
+  });
 });
