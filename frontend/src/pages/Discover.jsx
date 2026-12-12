@@ -4,7 +4,7 @@ import { EventList } from "../components/events/EventList.jsx";
 
 export default function Discover() {
   const [events, setEvents] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [requestStatus, setRequestStatus] = useState("loading");
 
   useEffect(() => {
     let isActive = true;
@@ -12,11 +12,15 @@ export default function Discover() {
     async function fetchEvents() {
       try {
         const { data } = await apiClient.get("/api/events");
-        if (isActive) setEvents(data.events);
+        if (isActive) {
+          setEvents(data.events);
+          setRequestStatus("success");
+        }
       } catch (error) {
-        if (isActive) console.error("Unable to load events", error);
-      } finally {
-        if (isActive) setIsLoading(false);
+        if (isActive) {
+          setRequestStatus("error");
+          console.error("Unable to load events", error);
+        }
       }
     }
 
@@ -28,24 +32,34 @@ export default function Discover() {
   }, []);
 
   let eventContent;
-  if (isLoading) {
-    eventContent = (
-      <p className="text-sm text-muted-ink" role="status">
-        Loading events…
-      </p>
-    );
-  } else if (events.length === 0) {
-    eventContent = (
-      <p
-        aria-atomic="true"
-        aria-live="polite"
-        className="border-y border-rule py-8 text-base text-muted-ink sm:py-10"
-      >
-        No upcoming events right now. Check back soon for new listings.
-      </p>
-    );
-  } else {
-    eventContent = <EventList events={events} />;
+  switch (requestStatus) {
+    case "loading":
+      eventContent = (
+        <p className="text-sm text-muted-ink" role="status">
+          Loading events…
+        </p>
+      );
+      break;
+    case "error":
+      eventContent = (
+        <p className="border-y border-rule py-8 text-base text-muted-ink sm:py-10" role="alert">
+          We couldn't load events. Please try again.
+        </p>
+      );
+      break;
+    case "success":
+      eventContent = events.length === 0 ? (
+        <p
+          aria-atomic="true"
+          aria-live="polite"
+          className="border-y border-rule py-8 text-base text-muted-ink sm:py-10"
+        >
+          No upcoming events right now. Check back soon for new listings.
+        </p>
+      ) : (
+        <EventList events={events} />
+      );
+      break;
   }
 
   return (

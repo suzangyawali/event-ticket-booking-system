@@ -72,4 +72,23 @@ describe("Discover page", () => {
       screen.getByText("No upcoming events right now. Check back soon for new listings."),
     ).toBeInTheDocument();
   });
+
+  it("shows an error message after the event request fails", async () => {
+    vi.spyOn(apiClient, "get").mockRejectedValue(new Error("Network Error"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(<Discover />);
+
+    await waitFor(() => {
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByText("No upcoming events right now. Check back soon for new listings."),
+    ).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "We couldn't load events. Please try again.",
+    );
+  });
 });
