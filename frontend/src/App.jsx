@@ -6,6 +6,7 @@ import { useAuth } from "./hooks/useAuth.js";
 import Discover from "./pages/Discover.jsx";
 import EventDetail from "./pages/EventDetail.jsx";
 import Login from "./pages/Login.jsx";
+import MyBookings from "./pages/MyBookings.jsx";
 import Register from "./pages/Register.jsx";
 
 function AppRoutes() {
@@ -23,11 +24,15 @@ function AppRoutes() {
 
   if (user) {
     return (
-      <Routes>
-        <Route path="/discover" element={<Discover />} />
-        <Route path="/events/:id" element={<EventDetail />} />
-        <Route path="*" element={<AuthenticatedWelcome />} />
-      </Routes>
+      <>
+        <SiteNavigation authenticated />
+        <Routes>
+          <Route path="/discover" element={<Discover />} />
+          <Route path="/events/:id" element={<EventDetail />} />
+          <Route path="/bookings" element={<MyBookings />} />
+          <Route path="*" element={<AuthenticatedWelcome />} />
+        </Routes>
+      </>
     );
   }
 
