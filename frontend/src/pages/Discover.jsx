@@ -1,0 +1,40 @@
+import { useEffect, useState } from "react";
+import { apiClient } from "../api/axios.js";
+import { EventList } from "../components/events/EventList.jsx";
+
+export default function Discover() {
+  const [events, setEvents] = useState([]);
+
+  useEffect(() => {
+    let isActive = true;
+
+    apiClient
+      .get("/api/events")
+      .then(({ data }) => {
+        if (isActive) setEvents(data.events);
+      })
+      .catch((error) => {
+        if (isActive) console.error("Unable to load events", error);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  return (
+    <main className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
+      <header className="mb-8 border-b border-rule pb-6 sm:mb-10 sm:pb-8">
+        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          Discover events
+        </h1>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-ink">
+          Find a gathering that gives your calendar something to look forward to.
+        </p>
+      </header>
+      <section aria-label="Upcoming events">
+        <EventList events={events} />
+      </section>
+    </main>
+  );
+}

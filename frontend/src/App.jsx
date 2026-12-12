@@ -3,6 +3,7 @@ import { AuthenticatedWelcome } from "./components/auth/AuthenticatedWelcome.jsx
 import { SiteNavigation } from "./components/navigation/SiteNavigation.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { useAuth } from "./hooks/useAuth.js";
+import Discover from "./pages/Discover.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 
@@ -20,7 +21,12 @@ function AppRoutes() {
   }
 
   if (user) {
-    return <AuthenticatedWelcome />;
+    return (
+      <Routes>
+        <Route path="/discover" element={<Discover />} />
+        <Route path="*" element={<AuthenticatedWelcome />} />
+      </Routes>
+    );
   }
 
   return (
