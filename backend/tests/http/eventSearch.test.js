@@ -128,6 +128,26 @@ describe("GET /api/events/search", () => {
     expect(response.body.events.map(({ eventCode }) => eventCode)).toEqual(["EVT-2099-003"]);
   });
 
+  it("includes events occurring later on the selected end date", async () => {
+    await EventModel.create({
+      ...seedEvents[2],
+      eventCode: "EVT-2099-004",
+      name: "End of Day Theatre",
+      date: new Date("2099-04-01T23:59:59.999Z"),
+    });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .set("Cookie", userCookie)
+      .query({ startDate: "2099-03-01", endDate: "2099-04-01" });
+
+    expect(response.status).toBe(200);
+    expect(response.body.events.map(({ eventCode }) => eventCode)).toEqual([
+      "EVT-2099-003",
+      "EVT-2099-004",
+    ]);
+  });
+
   it("filters by an inclusive price range", async () => {
     const response = await request(app)
       .get("/api/events/search")

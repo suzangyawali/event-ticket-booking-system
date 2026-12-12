@@ -102,10 +102,14 @@ class MongoEventRepository {
 
     const date = {};
     if (filters.startDate) {
-      date.$gte = new Date(filters.startDate);
+      const startDate = new Date(filters.startDate);
+      startDate.setUTCHours(0, 0, 0, 0);
+      date.$gte = startDate;
     }
     if (filters.endDate) {
-      date.$lte = new Date(filters.endDate);
+      const endDate = new Date(filters.endDate);
+      endDate.setUTCHours(23, 59, 59, 999);
+      date.$lte = endDate;
     }
     if (Object.keys(date).length > 0) {
       query.date = date;
