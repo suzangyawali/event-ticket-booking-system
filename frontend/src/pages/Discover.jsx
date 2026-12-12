@@ -27,6 +27,27 @@ export default function Discover() {
     };
   }, []);
 
+  let eventContent;
+  if (isLoading) {
+    eventContent = (
+      <p className="text-sm text-muted-ink" role="status">
+        Loading events…
+      </p>
+    );
+  } else if (events.length === 0) {
+    eventContent = (
+      <p
+        aria-atomic="true"
+        aria-live="polite"
+        className="border-y border-rule py-8 text-base text-muted-ink sm:py-10"
+      >
+        No upcoming events right now. Check back soon for new listings.
+      </p>
+    );
+  } else {
+    eventContent = <EventList events={events} />;
+  }
+
   return (
     <main className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
       <header className="mb-8 border-b border-rule pb-6 sm:mb-10 sm:pb-8">
@@ -38,13 +59,7 @@ export default function Discover() {
         </p>
       </header>
       <section aria-label="Upcoming events">
-        {isLoading ? (
-          <p className="text-sm text-muted-ink" role="status">
-            Loading events…
-          </p>
-        ) : (
-          <EventList events={events} />
-        )}
+        {eventContent}
       </section>
     </main>
   );

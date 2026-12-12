@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "../api/axios.js";
 import Discover from "../pages/Discover.jsx";
@@ -54,5 +54,22 @@ describe("Discover page", () => {
 
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.getByText("Night Garden Sounds")).toBeInTheDocument();
+  });
+
+  it("shows a helpful message when the backend returns no events", async () => {
+    vi.spyOn(apiClient, "get").mockResolvedValue({
+      data: { events: [] },
+    });
+
+    render(<Discover />);
+
+    await waitFor(() => {
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+    expect(
+      screen.getByText("No upcoming events right now. Check back soon for new listings."),
+    ).toBeInTheDocument();
   });
 });
