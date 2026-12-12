@@ -1,5 +1,3 @@
-import { NavLink } from "react-router-dom";
-
 export function AuthForm({
   isRegister,
   busy,
@@ -16,21 +14,6 @@ export function AuthForm({
 
   return (
     <>
-      <nav className="mode-switch" aria-label="Account action">
-        <NavLink
-          to="/login"
-          className={({ isActive }) => (isActive ? "mode-active" : "")}
-        >
-          Sign in
-        </NavLink>
-        <NavLink
-          to="/register"
-          className={({ isActive }) => (isActive ? "mode-active" : "")}
-        >
-          Create account
-        </NavLink>
-      </nav>
-
       <form className="auth-form" onSubmit={handleSubmit}>
         {isRegister && (
           <label>
