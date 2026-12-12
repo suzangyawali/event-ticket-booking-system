@@ -1,8 +1,9 @@
 import { StrictMode } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App.jsx";
+import { apiClient } from "../api/axios.js";
 import { getCurrentUser, login, logout, register } from "../api/authApi.js";
 
 vi.mock("../api/authApi.js", () => ({
@@ -19,8 +20,26 @@ const signedInUser = {
   role: "USER",
 };
 
+const adminUser = {
+  id: "admin-1",
+  name: "Taylor Admin",
+  email: "taylor@example.com",
+  role: "ADMIN",
+};
+
+const upcomingEvent = {
+  _id: "event-login-1",
+  name: "Welcome Night Live",
+  venue: "The Glasshouse",
+  category: "Music",
+  date: "2099-01-15T20:00:00.000Z",
+  ticketPrice: 32,
+  seatsAvailable: 40,
+};
+
 async function openLoginForm() {
   const user = userEvent.setup();
+  window.history.pushState({}, "", "/login");
   render(<App />);
   await screen.findByRole("heading", { name: /good to see you/i });
   return user;
@@ -32,6 +51,10 @@ describe("authentication", () => {
     login.mockReset();
     logout.mockReset().mockResolvedValue(undefined);
     register.mockReset().mockResolvedValue({ user: signedInUser });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("validates required credentials and email format before login", async () => {
@@ -51,23 +74,48 @@ describe("authentication", () => {
     expect(login).not.toHaveBeenCalled();
   });
 
-  it("logs in successfully and displays the authenticated user", async () => {
-    const user = await openLoginForm();
-    login.mockResolvedValueOnce({ user: signedInUser });
+  it.each([signedInUser, adminUser])(
+    "redirects a $role to Discover and shows their account details after login",
+    async (account) => {
+      const user = await openLoginForm();
+      const get = vi.spyOn(apiClient, "get").mockResolvedValue({
+        data: { events: [upcomingEvent] },
+      });
+      login.mockResolvedValueOnce({ user: account });
 
-    await user.type(screen.getByLabelText(/email address/i), signedInUser.email);
-    await user.type(screen.getByLabelText(/^password$/i), "password123");
-    await user.click(screen.getByRole("button", { name: /sign in/i }));
+      await user.type(screen.getByLabelText(/email address/i), account.email);
+      await user.type(screen.getByLabelText(/^password$/i), "password123");
+      await user.click(screen.getByRole("button", { name: /sign in/i }));
 
-    expect(login).toHaveBeenCalledWith({
-      email: signedInUser.email,
-      password: "password123",
-    });
-    expect(await screen.findByRole("heading", { name: /you’re in, alex morgan/i }))
-      .toBeInTheDocument();
-    expect(window.localStorage.length).toBe(0);
-    expect(window.sessionStorage.length).toBe(0);
-  });
+      expect(login).toHaveBeenCalledWith({ email: account.email, password: "password123" });
+      expect(await screen.findByRole("heading", { name: "Discover events" }))
+        .toBeInTheDocument();
+      expect(window.location.pathname).toBe("/discover");
+      expect(get).toHaveBeenCalledWith("/api/events");
+      expect(await screen.findByRole("article", { name: upcomingEvent.name }))
+        .toBeInTheDocument();
+      expect(screen.queryByText(/you’re in/i)).not.toBeInTheDocument();
+      expect(screen.getByText(account.name)).toBeInTheDocument();
+      expect(window.localStorage.length).toBe(0);
+      expect(window.sessionStorage.length).toBe(0);
+
+      const accountMenu = screen.getByRole("button", {
+        name: `Open account menu for ${account.name}`,
+      });
+      await user.click(accountMenu);
+      expect(screen.getByText(account.email)).toBeInTheDocument();
+      expect(screen.getByText(account.role === "ADMIN" ? "Administrator" : "Attendee"))
+        .toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /sign out/i })).toBeInTheDocument();
+
+      const navigation = screen.getByRole("navigation", { name: /main navigation/i });
+      if (account.role === "ADMIN") {
+        expect(navigation).toHaveTextContent("Manage events");
+      } else {
+        expect(navigation).not.toHaveTextContent("Manage events");
+      }
+    },
+  );
 
   it("shows a clear error when login fails", async () => {
     login.mockRejectedValueOnce(new Error("Invalid email or password"));
@@ -82,22 +130,33 @@ describe("authentication", () => {
   });
 
   it("restores a session from the current-user endpoint on startup", async () => {
-    getCurrentUser.mockResolvedValueOnce({
-      user: { id: "user-1", role: "USER" },
+    getCurrentUser.mockResolvedValueOnce({ user: signedInUser });
+    const get = vi.spyOn(apiClient, "get").mockResolvedValue({
+      data: { events: [upcomingEvent] },
     });
+    window.history.pushState({}, "", "/");
+    const user = userEvent.setup();
 
     render(<App />);
 
-    expect(await screen.findByRole("heading", { name: /you’re signed in/i }))
+    expect(await screen.findByRole("heading", { name: "Discover events" }))
       .toBeInTheDocument();
-    expect(screen.getByText("user-1 · USER")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/discover");
+    expect(screen.getByText(signedInUser.name)).toBeInTheDocument();
+    expect(get).toHaveBeenCalledWith("/api/events");
+    expect(await screen.findByRole("article", { name: upcomingEvent.name }))
+      .toBeInTheDocument();
     expect(getCurrentUser).toHaveBeenCalledWith();
+    await user.click(screen.getByRole("button", {
+      name: `Open account menu for ${signedInUser.name}`,
+    }));
+    expect(screen.getByText(signedInUser.email)).toBeInTheDocument();
   });
 
   it("requests session restoration only once when mounted under StrictMode", async () => {
-    getCurrentUser.mockResolvedValue({
-      user: { id: "user-1", role: "USER" },
-    });
+    getCurrentUser.mockResolvedValue({ user: signedInUser });
+    vi.spyOn(apiClient, "get").mockResolvedValue({ data: { events: [upcomingEvent] } });
+    window.history.pushState({}, "", "/");
 
     render(
       <StrictMode>
@@ -105,7 +164,10 @@ describe("authentication", () => {
       </StrictMode>,
     );
 
-    expect(await screen.findByRole("heading", { name: /you’re signed in/i }))
+    expect(await screen.findByRole("heading", { name: "Discover events" }))
+      .toBeInTheDocument();
+    expect(screen.getByText(signedInUser.name)).toBeInTheDocument();
+    expect(await screen.findByRole("article", { name: upcomingEvent.name }))
       .toBeInTheDocument();
     expect(getCurrentUser).toHaveBeenCalledTimes(1);
   });
@@ -127,16 +189,21 @@ describe("authentication", () => {
 
   it("logs out through the API and returns to the login form", async () => {
     getCurrentUser.mockResolvedValueOnce({ user: signedInUser });
-    window.history.pushState({}, "", "/register");
+    window.history.pushState({}, "", "/discover");
+    vi.spyOn(apiClient, "get").mockResolvedValue({ data: { events: [upcomingEvent] } });
     const user = userEvent.setup();
     render(<App />);
 
-    await screen.findByRole("heading", { name: /you’re in, alex morgan/i });
+    await screen.findByRole("heading", { name: "Discover events" });
+    await user.click(screen.getByRole("button", {
+      name: `Open account menu for ${signedInUser.name}`,
+    }));
     await user.click(screen.getByRole("button", { name: /sign out/i }));
 
     expect(logout).toHaveBeenCalledWith();
     expect(await screen.findByRole("heading", { name: /good to see you/i }))
       .toBeInTheDocument();
+    expect(window.location.pathname).toBe("/login");
   });
 
   it("navigates to registration and returns to login after creating an account", async () => {

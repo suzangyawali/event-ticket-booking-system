@@ -13,6 +13,10 @@ class FakeUserRepository {
     return this.users.find((user) => user.email === email) ?? null;
   }
 
+  async findById(id) {
+    return this.users.find((user) => user.id === id) ?? null;
+  }
+
   async create(data) {
     const user = { ...data, id: String(this.users.length + 1) };
     this.users.push(user);
@@ -119,12 +123,27 @@ describe("Auth HTTP API", () => {
   });
 
   it("returns the current user identity for a valid cookie token", async () => {
-    const response = await request(createTestApp())
+    const app = createTestApp();
+    await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha Example", email: "asha@example.com", password: "password123" });
+    const loginResponse = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "asha@example.com", password: "password123" });
+    const cookie = loginResponse.headers["set-cookie"][0].split(";")[0];
+
+    const response = await request(app)
       .get("/api/auth/me")
-      .set("Cookie", "token=token-for-1-USER");
+      .set("Cookie", cookie);
 
     expect(response.status).toBe(200);
-    expect(response.body.user).toMatchObject({ id: "1", role: "USER" });
+    expect(response.body.user).toMatchObject({
+      id: "1",
+      name: "Asha Example",
+      email: "asha@example.com",
+      role: "USER",
+    });
+    expect(response.body.user).not.toHaveProperty("passwordHash");
     expect(response.headers["cache-control"]).toBe("no-store");
   });
 

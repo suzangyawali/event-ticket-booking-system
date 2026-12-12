@@ -130,7 +130,7 @@ describe("Event detail page", () => {
     openEventPage({ ...event, ...changes });
 
     expect(await screen.findByRole("heading", { name: event.name })).toBeInTheDocument();
-    expect(screen.getByRole("button")).toBeDisabled();
+    expect(screen.getByRole("button", { name: /sold out|book tickets/i })).toBeDisabled();
   });
 
   it("shows a useful error when loading the event fails", async () => {

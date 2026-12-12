@@ -46,10 +46,13 @@ function createAuthRouter(authService, tokenService) {
       next();
     },
     authenticate(tokenService),
-    (req, res) => {
-      return res.status(200).json({
-        user: { id: req.auth.sub, role: req.auth.role },
-      });
+    async (req, res, next) => {
+      try {
+        const user = await authService.getCurrentUser(req.auth.sub);
+        return res.status(200).json({ user });
+      } catch (error) {
+        return next(error);
+      }
     },
   );
 

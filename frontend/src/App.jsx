@@ -1,5 +1,4 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { AuthenticatedWelcome } from "./components/auth/AuthenticatedWelcome.jsx";
 import { SiteNavigation } from "./components/navigation/SiteNavigation.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { useAuth } from "./hooks/useAuth.js";
@@ -11,7 +10,7 @@ import MyBookings from "./pages/MyBookings.jsx";
 import Register from "./pages/Register.jsx";
 
 function AppRoutes() {
-  const { authLoading, user } = useAuth();
+  const { authLoading, busy, signOut, user } = useAuth();
 
   if (authLoading) {
     return (
@@ -26,7 +25,7 @@ function AppRoutes() {
   if (user) {
     return (
       <>
-        <SiteNavigation authenticated isAdmin={user.role === "ADMIN"} />
+        <SiteNavigation onSignOut={signOut} signingOut={busy} user={user} />
         <Routes>
           <Route path="/discover" element={<Discover />} />
           <Route path="/events/:id" element={<EventDetail />} />
@@ -34,7 +33,7 @@ function AppRoutes() {
           {user.role === "ADMIN" && (
             <Route path="/admin/events" element={<AdminEventManagement />} />
           )}
-          <Route path="*" element={<AuthenticatedWelcome />} />
+          <Route path="*" element={<Navigate to="/discover" replace />} />
         </Routes>
       </>
     );

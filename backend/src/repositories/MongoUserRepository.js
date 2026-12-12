@@ -20,6 +20,11 @@ class MongoUserRepository {
     return toUser(document);
   }
 
+  async findById(id) {
+    const document = await UserModel.findById(id).lean();
+    return toUser(document);
+  }
+
   async create(data) {
     try {
       const document = await UserModel.create(data);

@@ -49,6 +49,15 @@ class AuthService {
     };
   }
 
+  async getCurrentUser(userId) {
+    const user = await this.users.findById(userId);
+    if (!user) {
+      throw new UnauthorizedError("Invalid or expired token");
+    }
+
+    return this.toPublic(user);
+  }
+
   validate(name, email, password) {
     if (!name) {
       throw new ValidationError("Name is required");

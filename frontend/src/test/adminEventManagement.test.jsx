@@ -253,14 +253,15 @@ describe("Admin event management", () => {
   it("does not expose admin navigation or controls to regular users", async () => {
     getCurrentUser.mockResolvedValueOnce({ user });
     window.history.pushState({}, "", "/admin/events");
-    const get = vi.spyOn(apiClient, "get");
+    const get = vi.spyOn(apiClient, "get").mockResolvedValue({ data: { events: [] } });
 
     render(<App />);
 
-    expect(await screen.findByRole("heading", { name: /you’re in, alex morgan/i }))
+    expect(await screen.findByRole("heading", { name: "Discover events" }))
       .toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /manage events/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /create event/i })).not.toBeInTheDocument();
-    expect(get).not.toHaveBeenCalled();
+    expect(get).toHaveBeenCalledWith("/api/events");
+    expect(window.location.pathname).toBe("/discover");
   });
 });
