@@ -9,3 +9,5 @@ coverage
 # AI conversation exports
 /prompts/
 /backend/test-all-apis.sh
+/.waylog/
+/EventRegistration
