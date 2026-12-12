@@ -5,6 +5,7 @@ import { EventList } from "../components/events/EventList.jsx";
 export default function Discover() {
   const [events, setEvents] = useState([]);
   const [requestStatus, setRequestStatus] = useState("loading");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     let isActive = true;
@@ -31,6 +32,11 @@ export default function Discover() {
     };
   }, []);
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleEvents = normalizedQuery
+    ? events.filter((event) => event.name.toLowerCase().includes(normalizedQuery))
+    : events;
+
   let eventContent;
   switch (requestStatus) {
     case "loading":
@@ -48,17 +54,39 @@ export default function Discover() {
       );
       break;
     case "success":
-      eventContent = events.length === 0 ? (
-        <p
-          aria-atomic="true"
-          aria-live="polite"
-          className="border-y border-rule py-8 text-base text-muted-ink sm:py-10"
-        >
-          No upcoming events right now. Check back soon for new listings.
-        </p>
-      ) : (
-        <EventList events={events} />
-      );
+      if (events.length === 0) {
+        eventContent = (
+          <p
+            aria-atomic="true"
+            aria-live="polite"
+            className="border-y border-rule py-8 text-base text-muted-ink sm:py-10"
+          >
+            No upcoming events right now. Check back soon for new listings.
+          </p>
+        );
+      } else {
+        eventContent = (
+          <>
+            <label className="mb-6 grid max-w-xl gap-2 text-sm font-medium text-ink">
+              Search events by name
+              <input
+                className="min-h-12 w-full border border-rule bg-paper px-4 py-3 text-base text-ink placeholder:text-muted-ink focus:border-fora-purple focus:outline-2 focus:outline-offset-2 focus:outline-fora-purple"
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search event names"
+                type="search"
+                value={searchQuery}
+              />
+            </label>
+            {normalizedQuery && visibleEvents.length === 0 ? (
+              <p aria-live="polite" className="border-y border-rule py-8 text-base text-muted-ink sm:py-10" role="status">
+                No events match your search. Try another name.
+              </p>
+            ) : (
+              <EventList events={visibleEvents} />
+            )}
+          </>
+        );
+      }
       break;
   }
 
