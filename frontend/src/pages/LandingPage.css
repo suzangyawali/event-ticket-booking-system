@@ -866,6 +866,45 @@
   font-size: 12px;
 }
 
+.landing-image-interlude {
+  display: grid;
+  justify-items: center;
+  width: min(calc(100% - 48px), 1120px);
+  margin: -28px auto 52px;
+}
+
+.landing-image-interlude img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.landing-image-interlude figcaption {
+  margin-top: 10px;
+  color: var(--land-mute);
+  font-size: 12px;
+  text-align: center;
+}
+
+.landing-image-interlude--booking img {
+  width: 100%;
+  max-height: 680px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 24px rgb(34 28 43 / 10%));
+}
+
+.landing-image-interlude--experiences {
+  width: min(calc(100% - 48px), 760px);
+  margin-top: -24px;
+  margin-bottom: 72px;
+}
+
+.landing-image-interlude--experiences img {
+  width: 100%;
+  border: 1px solid var(--land-line);
+  border-radius: 14px;
+}
+
 .landing-section--moods {
   padding-top: 0;
 }

@@ -80,6 +80,23 @@ describe("public landing page", () => {
     expect(getEvents).toHaveBeenCalledWith("/api/events");
   });
 
+  it("places the supplied event visuals after the featured and mood sections", async () => {
+    render(<App />);
+
+    const bookingImage = await screen.findByRole("img", {
+      name: "Illustrative event booking screen beside a speaker presenting on stage",
+    });
+    const experiencesImage = screen.getByRole("img", {
+      name: "A collage of people enjoying outdoor music, wellness, dining, and other shared experiences",
+    });
+
+    expect(document.querySelector("#featured + figure")).toBe(bookingImage.closest("figure"));
+    expect(document.querySelector("#moods + figure")).toBe(experiencesImage.closest("figure"));
+    expect(bookingImage.closest("figure")).toHaveTextContent("Event, price, and seat details shown are samples.");
+    expect(bookingImage).toHaveAttribute("src", "/images/events_edited.png");
+    expect(experiencesImage).toHaveAttribute("src", "/images/home-banner-new.webp");
+  });
+
   it("shows an informative unavailable state when event data cannot be loaded", async () => {
     getEvents.mockRejectedValue(new Error("request failed"));
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -158,6 +175,15 @@ describe("public landing page", () => {
       .toHaveAttribute("href", "/events/event-1");
     expect(screen.getAllByRole("link", { name: "Ideas in Motion" })[0])
       .toHaveAttribute("href", "/events/event-2");
+  });
+
+  it("reveals featured cards added after the event request resolves", async () => {
+    render(<App />);
+
+    await screen.findAllByRole("heading", { name: "Lanterns at Dusk" });
+
+    expect(document.querySelector("#featured .landing-feature-grid .landing-reveal"))
+      .toHaveClass("is-visible");
   });
 
   it("enables smooth anchor scrolling and offsets targets below the fixed header", async () => {

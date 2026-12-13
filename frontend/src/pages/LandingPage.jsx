@@ -111,6 +111,15 @@ function EventArtwork({ name }) {
   );
 }
 
+function LandingVisual({ alt, caption, className, height, src, width }) {
+  return (
+    <figure className={`landing-image-interlude ${className}`}>
+      <img alt={alt} decoding="async" height={height} loading="lazy" src={src} width={width} />
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
 function ArtworkDefinitions() {
   return (
     <svg aria-hidden="true" className="landing-art-definitions" focusable="false">
@@ -677,7 +686,7 @@ function useLandingMotion() {
   return { headlineRef, sceneRef };
 }
 
-function useScrollReveals() {
+function useScrollReveals(contentState) {
   useEffect(() => {
     const elements = [...document.querySelectorAll(".landing-reveal")];
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -695,14 +704,14 @@ function useScrollReveals() {
     }, { threshold: 0.15 });
     elements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, []);
+  }, [contentState]);
 }
 
 export default function LandingPage() {
   const [events, setEvents] = useState([]);
   const [eventState, setEventState] = useState("loading");
   const { headlineRef, sceneRef } = useLandingMotion();
-  useScrollReveals();
+  useScrollReveals(eventState);
 
   useEffect(() => {
     let active = true;
@@ -747,7 +756,22 @@ export default function LandingPage() {
       />
       <CategoryMarquee categories={categories} isIllustrative={isIllustrative} eventState={eventState} />
       <FeaturedSection events={displayEvents} eventState={eventState} isIllustrative={isIllustrative} />
+      <LandingVisual
+        alt="Illustrative event booking screen beside a speaker presenting on stage"
+        caption="Illustrative booking preview · Event, price, and seat details shown are samples."
+        className="landing-image-interlude--booking"
+        height={1108}
+        src="/images/events_edited.png"
+        width={1434}
+      />
       <MoodSection categories={categories} isIllustrative={isIllustrative} eventState={eventState} />
+      <LandingVisual
+        alt="A collage of people enjoying outdoor music, wellness, dining, and other shared experiences"
+        className="landing-image-interlude--experiences"
+        height={687}
+        src="/images/home-banner-new.webp"
+        width={721}
+      />
       <HowItWorks event={eventForVisuals} isIllustrative={isIllustrative} categories={categories} />
       <EditorialStatement />
       <UpcomingSection events={displayEvents} eventState={eventState} isIllustrative={isIllustrative} />
