@@ -1,3 +1,17 @@
+:root {
+  --land-bg: #fcf9f5;
+  --land-bg2: #f4efe8;
+  --land-card: #fff;
+  --land-ink: #1f1a26;
+  --land-mute: #6b6573;
+  --land-line: #e7e0d7;
+  --land-brand: #6f3fa6;
+  --land-brand-hover: #5a3188;
+  --land-soft: #efe6f8;
+  --land-dark: #221c2b;
+  --land-amber: #d9822b;
+  --land-ease: cubic-bezier(.22, 1, .36, 1);
+}
 .landing-page {
   --land-bg: #fcf9f5;
   --land-bg2: #f4efe8;

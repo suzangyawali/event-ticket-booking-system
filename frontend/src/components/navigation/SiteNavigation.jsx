@@ -119,7 +119,7 @@ export function SiteNavigation({ user, onSignOut, signingOut = false, landingPag
           </nav>
           <div className="landing-header-actions">
             <Link className="landing-button" to="/login">Log in</Link>
-            <Link className="landing-button landing-button--primary" to="/register">Create account</Link>
+            <Link className="landing-button " to="/register">Create account</Link>
           </div>
         </div>
       </header>
