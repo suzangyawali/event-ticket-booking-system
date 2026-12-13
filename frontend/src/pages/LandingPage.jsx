@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiClient } from "../api/axios.js";
+import { BookingShowcase } from "../components/landing/BookingShowcase.jsx";
+import { ExploreByMood, MOOD_CATEGORIES } from "../components/landing/ExploreByMood.jsx";
 import "./LandingPage.css";
 
 const sampleEvents = [
@@ -50,16 +52,7 @@ const sampleEvents = [
   },
 ];
 
-const sampleCategories = [
-  "Food and Drink",
-  "Live Music",
-  "Talks",
-  "Theatre",
-  "Workshops",
-  "Comedy",
-  "Film nights",
-  "Sports",
-];
+const sampleCategories = MOOD_CATEGORIES;
 
 const eventDateFormatter = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
@@ -108,15 +101,6 @@ function EventArtwork({ name }) {
     <svg aria-hidden="true" className="landing-art" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
       <use href={`#landing-${name}`} />
     </svg>
-  );
-}
-
-function LandingVisual({ alt, caption, className, height, src, width }) {
-  return (
-    <figure className={`landing-image-interlude ${className}`}>
-      <img alt={alt} decoding="async" height={height} loading="lazy" src={src} width={width} />
-      {caption && <figcaption>{caption}</figcaption>}
-    </figure>
   );
 }
 
@@ -360,43 +344,6 @@ function FeaturedSection({ events, eventState, isIllustrative }) {
             </div>
           </div>
         ) : <EventUnavailable state={eventState} />}
-      </div>
-    </section>
-  );
-}
-
-function getCategoryIcon(index) {
-  const paths = [
-    <><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>,
-    <><rect x="6" y="6" width="12" height="12" rx="2" /><path d="M9 2v4m6-4v4m-6 12v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4" /></>,
-    <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V4h6v3" /></>,
-    <><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a3 3 0 0 0 4 3m8-5h4v2a3 3 0 0 1-4 3m-4 3v4m-4 2h8" /></>,
-    <><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z" /></>,
-    <><path d="m2 9 10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5" /></>,
-  ];
-  return paths[index % paths.length];
-}
-
-function MoodSection({ categories, isIllustrative, eventState }) {
-  return (
-    <section className="landing-section landing-section--moods" id="moods">
-      <div className="landing-wrap">
-        <div className="landing-section-heading landing-reveal">
-          <h2 className="landing-heading-small">Explore by mood</h2>
-          {isIllustrative && <small className="landing-sample-caption">Illustrative categories</small>}
-        </div>
-        {categories.length ? (
-          <div className="landing-moods landing-reveal">
-            {categories.map((category, index) => (
-              <Link aria-label={`Explore ${category} events`} className="landing-mood" key={category} to="/discover">
-                <svg aria-hidden="true" viewBox="0 0 24 24">{getCategoryIcon(index)}</svg>
-                {category}
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <p className="landing-state">{eventState === "empty" ? "Categories will appear with new listings." : "Sign in to see event categories."}</p>
-        )}
       </div>
     </section>
   );
@@ -756,22 +703,8 @@ export default function LandingPage() {
       />
       <CategoryMarquee categories={categories} isIllustrative={isIllustrative} eventState={eventState} />
       <FeaturedSection events={displayEvents} eventState={eventState} isIllustrative={isIllustrative} />
-      <LandingVisual
-        alt="Illustrative event booking screen beside a speaker presenting on stage"
-        caption="Illustrative booking preview · Event, price, and seat details shown are samples."
-        className="landing-image-interlude--booking"
-        height={1108}
-        src="/images/events_edited.png"
-        width={1434}
-      />
-      <MoodSection categories={categories} isIllustrative={isIllustrative} eventState={eventState} />
-      <LandingVisual
-        alt="A collage of people enjoying outdoor music, wellness, dining, and other shared experiences"
-        className="landing-image-interlude--experiences"
-        height={687}
-        src="/images/home-banner-new.webp"
-        width={721}
-      />
+      <BookingShowcase />
+      <ExploreByMood categories={categories} isIllustrative={isIllustrative} eventState={eventState} />
       <HowItWorks event={eventForVisuals} isIllustrative={isIllustrative} categories={categories} />
       <EditorialStatement />
       <UpcomingSection events={displayEvents} eventState={eventState} isIllustrative={isIllustrative} />

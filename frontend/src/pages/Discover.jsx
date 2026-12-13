@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { apiClient } from "../api/axios.js";
 import { EventList } from "../components/events/EventList.jsx";
 
@@ -38,15 +39,21 @@ function isWithinPriceRange(value, minimumPrice, maximumPrice) {
 }
 
 export default function Discover() {
+  const [searchParams] = useSearchParams();
+  const categoryQueryParam = searchParams.get("category") ?? "";
   const [events, setEvents] = useState([]);
   const [requestStatus, setRequestStatus] = useState("loading");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState(categoryQueryParam);
   const [selectedVenue, setSelectedVenue] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [minimumPrice, setMinimumPrice] = useState("");
   const [maximumPrice, setMaximumPrice] = useState("");
+
+  useEffect(() => {
+    setSelectedCategory(categoryQueryParam);
+  }, [categoryQueryParam]);
 
   useEffect(() => {
     let isActive = true;

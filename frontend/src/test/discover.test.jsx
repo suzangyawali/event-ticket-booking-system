@@ -643,4 +643,20 @@ describe("Discover page", () => {
     expect(responseEvents).toEqual(originalEvents);
     expect(get).toHaveBeenCalledTimes(1);
   });
+
+  it("initializes the category filter from the URL category query parameter", async () => {
+    vi.spyOn(apiClient, "get").mockResolvedValue({
+      data: { events: searchableEvents },
+    });
+
+    render(
+      <MemoryRouter initialEntries={["/discover?category=Arts"]}>
+        <Discover />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("Printmakers After Dark")).toBeInTheDocument();
+    expect(screen.queryByText("Night Garden Sounds")).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /filter events by category/i })).toHaveValue("Arts");
+  });
 });

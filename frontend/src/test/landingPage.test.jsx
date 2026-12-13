@@ -76,11 +76,11 @@ describe("public landing page", () => {
     expect(screen.getAllByRole("heading", { name: "Ideas in Motion" }))
       .toHaveLength(2);
     expect(screen.getByRole("link", { name: "Explore Music events" }))
-      .toHaveAttribute("href", "/discover");
+      .toHaveAttribute("href", "/discover?category=Music");
     expect(getEvents).toHaveBeenCalledWith("/api/events");
   });
 
-  it("places the supplied event visuals after the featured and mood sections", async () => {
+  it("places the supplied event visuals in the featured interlude and mood collage", async () => {
     render(<App />);
 
     const bookingImage = await screen.findByRole("img", {
@@ -91,7 +91,7 @@ describe("public landing page", () => {
     });
 
     expect(document.querySelector("#featured + figure")).toBe(bookingImage.closest("figure"));
-    expect(document.querySelector("#moods + figure")).toBe(experiencesImage.closest("figure"));
+    expect(document.querySelector("#moods figure")).toBe(experiencesImage.closest("figure"));
     expect(bookingImage.closest("figure")).toHaveTextContent("Event, price, and seat details shown are samples.");
     expect(bookingImage).toHaveAttribute("src", "/images/events_edited.png");
     expect(experiencesImage).toHaveAttribute("src", "/images/home-banner-new.webp");
@@ -208,7 +208,7 @@ describe("public landing page", () => {
     expect(screen.getByRole("heading", { name: "Explore by mood" }))
       .toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Explore Music events" }))
-      .toHaveAttribute("href", "/discover");
+      .toHaveAttribute("href", "/discover?category=Music");
   });
 
   it("reproduces the stacking process cards and word-reveal editorial statement", async () => {
