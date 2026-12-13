@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 const navigationLinkClassName = ({ isActive }) =>
   [
@@ -28,14 +28,12 @@ function getInitials(name) {
 function AccountControl({ onSignOut, signingOut, user }) {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef(null);
-  const navigate = useNavigate();
   const name = user.name?.trim() || "Account";
   const accountType = user.role === "ADMIN" ? "Administrator" : "Attendee";
 
   async function handleSignOut() {
     if (await onSignOut()) {
       setIsOpen(false);
-      navigate("/login", { replace: true });
     }
   }
 
@@ -100,9 +98,34 @@ function AccountControl({ onSignOut, signingOut, user }) {
   );
 }
 
-export function SiteNavigation({ user, onSignOut, signingOut = false }) {
+export function SiteNavigation({ user, onSignOut, signingOut = false, landingPage = false }) {
   const authenticated = Boolean(user);
   const isAdmin = user?.role === "ADMIN";
+  if (landingPage && !authenticated) {
+    return (
+      <header className="landing-site-header">
+        <div className="landing-nav-wrap">
+          <Link aria-label="Fora home" className="landing-logo" to="/">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+              <path d="M12 1v22M1 12h22M4.22 4.22l15.56 15.56m0-15.56L4.22 19.78" stroke="currentColor" strokeWidth="2" />
+              <circle cx="12" cy="12" r="4" fill="currentColor" />
+            </svg>
+            <span>fora</span>
+          </Link>
+          <nav aria-label="Main navigation" className="landing-nav">
+            <a href="#top">Discover</a>
+            <a href="#moods">Categories</a>
+            <Link to="/bookings">My bookings</Link>
+          </nav>
+          <div className="landing-header-actions">
+            <Link className="landing-button" to="/login">Log in</Link>
+            <Link className="landing-button landing-button--primary" to="/register">Create account</Link>
+          </div>
+        </div>
+      </header>
+    );
+  }
+
   const headerClassName = [
     "grid min-h-16 grid-cols-[1fr_auto] items-center gap-x-2 border-b border-rule bg-paper px-3 text-ink sm:gap-x-4 sm:px-6 lg:px-12",
     authenticated ? "sm:grid-cols-[auto_minmax(0,1fr)_auto]" : "sm:grid-cols-[1fr_auto_1fr]",

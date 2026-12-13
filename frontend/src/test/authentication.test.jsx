@@ -187,7 +187,7 @@ describe("authentication", () => {
       .toHaveTextContent("Session response was unexpectedly cached");
   });
 
-  it("logs out through the API and returns to the login form", async () => {
+  it("logs out through the API and returns to the public landing page", async () => {
     getCurrentUser.mockResolvedValueOnce({ user: signedInUser });
     window.history.pushState({}, "", "/discover");
     vi.spyOn(apiClient, "get").mockResolvedValue({ data: { events: [upcomingEvent] } });
@@ -201,9 +201,9 @@ describe("authentication", () => {
     await user.click(screen.getByRole("button", { name: /sign out/i }));
 
     expect(logout).toHaveBeenCalledWith();
-    expect(await screen.findByRole("heading", { name: /good to see you/i }))
+    expect(await screen.findByRole("heading", { name: /make room for what moves you/i }))
       .toBeInTheDocument();
-    expect(window.location.pathname).toBe("/login");
+    expect(window.location.pathname).toBe("/");
   });
 
   it("navigates to registration and returns to login after creating an account", async () => {

@@ -1,16 +1,28 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef } from "react";
 import { SiteNavigation } from "./components/navigation/SiteNavigation.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { useAuth } from "./hooks/useAuth.js";
 import Discover from "./pages/Discover.jsx";
 import AdminEventManagement from "./pages/AdminEventManagement.jsx";
 import EventDetail from "./pages/EventDetail.jsx";
+import LandingPage from "./pages/LandingPage.jsx";
 import Login from "./pages/Login.jsx";
 import MyBookings from "./pages/MyBookings.jsx";
 import Register from "./pages/Register.jsx";
 
 function AppRoutes() {
   const { authLoading, busy, signOut, user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const hadAuthenticatedUser = useRef(Boolean(user));
+
+  useEffect(() => {
+    if (hadAuthenticatedUser.current && !user && !authLoading) {
+      navigate("/", { replace: true });
+    }
+    hadAuthenticatedUser.current = Boolean(user);
+  }, [authLoading, navigate, user]);
 
   if (authLoading) {
     return (
@@ -41,8 +53,9 @@ function AppRoutes() {
 
   return (
     <>
-      <SiteNavigation />
+      <SiteNavigation landingPage={location.pathname === "/"} />
       <Routes>
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
