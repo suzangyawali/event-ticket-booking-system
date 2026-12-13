@@ -582,10 +582,20 @@ function useLandingMotion() {
   const headlineRef = useRef(null);
 
   useEffect(() => {
-    const scene = sceneRef.current;
-    if (!scene) return undefined;
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    const previousScrollPadding = root.style.scrollPaddingTop;
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) return undefined;
+    root.style.scrollBehavior = reducedMotion ? "auto" : "smooth";
+    root.style.scrollPaddingTop = "80px";
+
+    function restoreRootScrollStyles() {
+      root.style.scrollBehavior = previousScrollBehavior;
+      root.style.scrollPaddingTop = previousScrollPadding;
+    }
+
+    const scene = sceneRef.current;
+    if (!scene || reducedMotion) return restoreRootScrollStyles;
 
     const screen = scene.querySelector(".landing-discover-screen");
     const headline = headlineRef.current;
@@ -660,6 +670,7 @@ function useLandingMotion() {
       window.removeEventListener("scroll", measure);
       window.removeEventListener("resize", measure);
       if (frame) cancelAnimationFrame(frame);
+      restoreRootScrollStyles();
     };
   }, []);
 

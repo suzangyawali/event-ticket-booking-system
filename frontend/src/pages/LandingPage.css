@@ -12,7 +12,10 @@
   --land-amber: #d9822b;
   --land-ease: cubic-bezier(.22, 1, .36, 1);
   position: relative;
-  overflow: hidden;
+  /* Clip decorative motion horizontally without creating a scroll container.
+     `overflow: hidden` here prevents the hero and process cards from sticking
+     to the viewport while the document scrolls. */
+  overflow-x: clip;
   background: var(--land-bg);
   color: var(--land-ink);
   font-family: "Geist", ui-sans-serif, system-ui, sans-serif;

@@ -160,6 +160,18 @@ describe("public landing page", () => {
       .toHaveAttribute("href", "/events/event-2");
   });
 
+  it("enables smooth anchor scrolling and offsets targets below the fixed header", async () => {
+    const { unmount } = render(<App />);
+
+    await screen.findByRole("heading", { name: "Make room for what moves you." });
+    expect(document.documentElement.style.scrollBehavior).toBe("smooth");
+    expect(document.documentElement.style.scrollPaddingTop).toBe("80px");
+
+    unmount();
+    expect(document.documentElement.style.scrollBehavior).toBe("");
+    expect(document.documentElement.style.scrollPaddingTop).toBe("");
+  });
+
   it("moves actual categories through a left-moving marquee and links mood filters to Discover", async () => {
     render(<App />);
 
