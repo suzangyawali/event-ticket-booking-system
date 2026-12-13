@@ -76,7 +76,7 @@ function BookingRow({ booking, isCancelling, onCancel }) {
     <article
       aria-label={eventName ? undefined : `Booking ${booking._id}`}
       aria-labelledby={eventName ? titleId : undefined}
-      className={`grid border-x border-b border-rule bg-white ${
+      className={`grid border  border-rule bg-white ${
         eventDate
           ? "sm:grid-cols-[10rem_minmax(0,1fr)_15rem]"
           : "sm:grid-cols-[minmax(0,1fr)_15rem]"
@@ -245,7 +245,7 @@ export default function MyBookings() {
           </Link>
         </section>
       ) : (
-        <section aria-label="Your bookings" className="border-t border-rule">
+        <section aria-label="Your bookings" className="grid gap-4">
           {bookings.map((booking) => (
             <BookingRow
               booking={booking}

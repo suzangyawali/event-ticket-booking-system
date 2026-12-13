@@ -228,7 +228,7 @@ function EventRow({
   return (
     <article
       aria-labelledby={`event-title-${event._id}`}
-      className="border-x border-b border-rule bg-white p-5 sm:p-6"
+      className="border border-rule bg-white p-5 sm:p-6"
     >
       {!isEditing && (
         <>
@@ -519,7 +519,7 @@ export default function AdminEventManagement() {
             No events are listed yet. Create an event to get started.
           </p>
         ) : (
-          <div className="border-t border-rule">
+          <div className="grid gap-3">
             {events.map((event) => (
               <EventRow
                 event={event}
