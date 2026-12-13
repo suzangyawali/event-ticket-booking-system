@@ -7,7 +7,6 @@ coverage
 .DS_Store
 *-cookies.txt
 # AI conversation exports
-/prompts/
 /backend/test-all-apis.sh
 /.waylog/
 /EventRegistration
