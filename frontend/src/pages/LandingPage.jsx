@@ -265,10 +265,23 @@ function SceneArtwork({ events, isIllustrative, sceneRef, headlineRef }) {
           <small>{floatingEvent.name}, {formatDate(floatingEvent.date)}</small>
           <div className="landing-float-actions"><span>View ticket</span><span>Calendar</span></div>
         </div>
-        <div aria-hidden="true" className="landing-float-card landing-float-card--seats" data-float-card data-x="310" data-y="-40" data-rotation="4">
-          <b>{isIllustrative ? "Sample availability" : `${floatingEvent.seatsAvailable ?? 0} seats available`}</b>
-          <small>{isIllustrative ? "Illustrative only" : floatingEvent.name}</small>
-          <div className="landing-ticket-bar"><i /></div>
+        <div
+          aria-label="Illustrative seat hold preview"
+          className="landing-float-card landing-float-card--seats"
+          data-float-card
+          data-rotation="4"
+          data-x="310"
+          data-y="-40"
+          role="region"
+        >
+          <div className="landing-float-card-inner">
+            <span aria-hidden="true" className="landing-seat-spinner" />
+            <div className="landing-seat-hold-copy">
+              <b>Holding your seats</b>
+              <small>This takes a few seconds</small>
+              <span className="landing-seat-hold-note">Illustrative preview</span>
+            </div>
+          </div>
         </div>
         <div aria-hidden="true" className="landing-cursor landing-cursor--purple" data-cursor data-x="-130" data-y="70">
           <div><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 2 20 11l-7 2-3 7z" /></svg><em>Preview guest</em></div>

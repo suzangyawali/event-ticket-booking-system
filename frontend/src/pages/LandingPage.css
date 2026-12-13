@@ -506,7 +506,57 @@
 }
 
 .landing-float-card--booking { width: 275px; }
-.landing-float-card--seats { width: 240px; }
+
+.landing-float-card--seats {
+  width: 268px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  box-shadow: 0 26px 50px -20px rgb(34 28 43 / 36%), 0 4px 16px -4px rgb(34 28 43 / 8%);
+}
+
+.landing-float-card-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  animation: landing-seat-hold-float 5.4s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+
+.landing-seat-spinner {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border: 3.5px solid var(--land-soft);
+  border-top-color: var(--land-brand);
+  border-right-color: var(--land-brand);
+  border-radius: 50%;
+  animation: landing-spin 1.15s linear infinite;
+}
+
+.landing-seat-hold-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.landing-seat-hold-copy b {
+  font-size: 16.5px;
+  line-height: 1.15;
+}
+
+.landing-seat-hold-copy small {
+  color: var(--land-mute);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.landing-seat-hold-note {
+  margin-top: 2px;
+  color: var(--land-mute);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
 
 .landing-float-actions {
   display: flex;
@@ -528,21 +578,13 @@
   color: var(--land-brand);
 }
 
-.landing-ticket-bar {
-  width: 200px;
-  height: 6px;
-  overflow: hidden;
-  margin-top: 10px;
-  border-radius: 6px;
-  background: var(--land-bg2);
-}
-
-.landing-ticket-bar i {
-  display: block;
-  width: 62%;
-  height: 100%;
-  border-radius: 6px;
-  background: var(--land-brand);
+@keyframes landing-seat-hold-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
 }
 
 .landing-cursor {
@@ -2251,7 +2293,9 @@ a.landing-upcoming-row:hover > svg {
   .landing-preview-orbit-dot,
   .landing-preview-card,
   .landing-preview-chip,
-  .landing-preview-ticket {
+  .landing-preview-ticket,
+  .landing-float-card-inner,
+  .landing-seat-spinner {
     animation: none !important;
   }
   .landing-mood-pill,

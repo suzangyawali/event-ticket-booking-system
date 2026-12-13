@@ -236,4 +236,32 @@ describe("public landing page", () => {
     await user.click(secondQuestion);
     expect(secondQuestion.closest("details")).toHaveAttribute("open");
   });
+
+  it("renders the illustrative Holding your seats floating preview card with circular spinner and no booking API calls", async () => {
+    const postSpy = vi.spyOn(apiClient, "post");
+    getEvents.mockRejectedValue({ response: { status: 401 } });
+
+    render(<App />);
+
+    const seatHoldCard = await screen.findByRole("region", {
+      name: "Illustrative seat hold preview",
+    });
+
+    expect(seatHoldCard).toHaveClass("landing-float-card--seats");
+    expect(seatHoldCard).not.toHaveAttribute("aria-live");
+    expect(seatHoldCard).toHaveAttribute("data-rotation", "4");
+
+    expect(within(seatHoldCard).getByText("Holding your seats")).toBeInTheDocument();
+    expect(within(seatHoldCard).getByText("This takes a few seconds")).toBeInTheDocument();
+    expect(within(seatHoldCard).getByText("Illustrative preview")).toBeInTheDocument();
+
+    expect(seatHoldCard.querySelector(".landing-ticket-bar")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sample availability")).not.toBeInTheDocument();
+
+    const spinner = seatHoldCard.querySelector(".landing-seat-spinner");
+    expect(spinner).toBeInTheDocument();
+    expect(spinner).toHaveAttribute("aria-hidden", "true");
+
+    expect(postSpy).not.toHaveBeenCalled();
+  });
 });
